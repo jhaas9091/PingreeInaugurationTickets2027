@@ -1,1 +1,426 @@
-<h1>Test</h1>;
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swearing-In Ceremony (12pm) - Ticket Information</title>
+<style>
+  /* Matches the Inaugural Celebration guest form. Colors from the logo / ticket email. */
+  :root {
+    --navy: #061741; --blue: #1574C7; --page: #F4F6F9; --text: #1F2937; --muted: #6B7280;
+    --line: #E1E5EC; --field: #CBD2DC; --tint: #EAF2FB; --warn-bg: #FEF6E4; --warn: #D9822B;
+    --ok: #1E7B45; --ok-bg: #E5F5EB; --err: #A12A2A; --need: #B45309;
+    --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --display: 'Arial Black', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.55 var(--font); }
+  .top { background: #fff; border-bottom: 5px solid var(--navy); text-align: center; padding: 16px 12px 18px; }
+  .top img { height: 100px; width: auto; display: inline-block; }
+  .top .fallback { font: 900 22px var(--display); color: var(--navy); line-height: 100px; }
+  .card { max-width: 670px; margin: 26px auto 40px; background: #fff; border: 1px solid var(--line);
+          border-radius: 8px; padding: 22px 20px 26px; }
+  h1 { margin: 0 0 4px; font: 900 21px/1.3 var(--display); color: var(--navy); }
+  .lead { color: var(--muted); margin: 0 0 14px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; color: var(--muted); }
+  .box { border-left: 4px solid var(--blue); background: var(--tint); padding: 12px 14px; border-radius: 3px; margin: 0 0 12px; }
+  .box.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+  label { display: block; font-size: 13px; font-weight: bold; margin: 12px 0 4px; }
+  label .hint { font-weight: normal; font-size: 11px; color: var(--muted); }
+  input[type=text], input[type=email], input[type=tel] { width: 100%; padding: 8px 10px; font: 15px var(--font); color: var(--text);
+    background: #fff; border: 1px solid var(--field); border-radius: 4px; }
+  input:focus { outline: 2px solid var(--blue); outline-offset: 0; border-color: var(--blue); }
+  .btn { display: inline-block; padding: 8px 14px; font: bold 13px var(--font); border-radius: 4px; cursor: pointer;
+         border: 1px solid var(--navy); background: var(--navy); color: #fff; }
+  .btn[disabled] { background: #8A94A6; border-color: #8A94A6; cursor: default; }
+  .btn.secondary { background: #fff; color: var(--text); border-color: var(--field); }
+  .btn.small { padding: 5px 10px; font-size: 12px; }
+  .copyrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .copynote { font-size: 12px; }
+  .copynote.ok { color: var(--ok); } .copynote.err { color: var(--err); }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--blue); text-decoration: underline; cursor: pointer; font: 13px var(--font); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+  .meta { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  .meta b { color: var(--navy); }
+  .order-h { font: 900 14px var(--display); color: var(--navy); margin: 18px 0 4px; }
+  .ticket { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px 14px; margin: 0 0 10px; }
+  .ticket-h { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+  .ticket-h strong, .badge { white-space: nowrap; }
+  .ticket-h strong { color: var(--navy); }
+  .badge { font-size: 10px; font-weight: bold; letter-spacing: .4px; text-transform: uppercase;
+           background: var(--ok-bg); color: var(--ok); padding: 2px 7px; border-radius: 10px; }
+  .status { margin-left: auto; font-size: 12px; }
+  .status.ok { color: var(--ok); } .status.need { color: var(--need); } .status.muted { color: var(--muted); }
+  .grid { display: flex; flex-wrap: wrap; gap: 0 10px; }
+  .cell { flex: 1 1 100%; min-width: 0; }
+  .cell.half { flex-basis: calc(50% - 5px); }
+  .cell.city { flex-basis: calc(50% - 5px); }
+  .cell.st { flex: 0 0 90px; }
+  .cell.zip { flex: 1 1 120px; }
+  .ticket label { margin-top: 8px; font-size: 12px; }
+  .req { color: var(--err); }
+  .box ul { margin: 6px 0 6px; padding-left: 20px; }
+  input.bad { border-color: var(--err); background: #FFF5F5; }
+  @media (max-width: 520px) { .cell.half, .cell.city { flex-basis: 100%; } .status { flex-basis: 100%; margin-left: 0; } }
+  .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .msg { margin-top: 10px; font-size: 14px; min-height: 1.4em; }
+  .msg.ok { color: var(--ok); } .msg.err { color: var(--err); }
+  .hidden { display: none; }
+  .loading { color: var(--muted); padding: 20px 0; }
+  @media (max-width: 700px) { .card { margin: 14px 10px 30px; } }
+</style>
+</head>
+<body>
+<div class="top" id="top"></div>
+<div class="card">
+  <h1 id="title"></h1>
+  <div id="view"><div class="loading">Loading…</div></div>
+</div>
+
+<script>
+  /* The Apps Script web app this page talks to (Deploy > Manage deployments, ends in /exec). */
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwuYI_8wIh5QPrsa8lasLn8xfw0UfvYGyP2hOpbFReZX4FTmh8C91RGLtWUi5uS6IgqQQ/exec';
+
+  /* Calls the script. Sends no Google cookies, so it works the same whether or not the
+     visitor is signed into Google. Returns a promise of the script's JSON reply. */
+  function api(action, data) {
+    var body = { action: action };
+    for (var k in (data || {})) body[k] = data[k];
+    return fetch(API_URL, {
+      method: 'POST', credentials: 'omit', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // avoids a CORS pre-check
+      body: JSON.stringify(body)
+    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+
+  function keyFromUrl() {
+    var m = location.search.match(/[?&;](?:amp;)?k=([^&#]*)/i);
+    var k = m ? decodeURIComponent(m[1]) : '';
+    return k.trim().replace(/[.,;:)\]>'"]+$/, '');
+  }
+
+  var KEY = keyFromUrl();
+  var LOGO = '';
+  var CFG = {
+    title: 'Swearing-In Ceremony (12pm) - Ticket Information',
+    deadline: 'Saturday, December 26, 2026',
+    idIntro: 'We require the following information from all attendees for security purposes:',
+    idItems: ['Legal name', 'Home address', 'Phone number'],
+    securityNote: 'P.O. boxes cannot be accepted. Addresses should match government IDs.',
+    labels: { name: 'Legal name (first and last)', email: 'Email Address', phone: 'Phone number',
+              address: 'Home street address', city: 'City', state: 'State', zip: 'ZIP',
+              special: 'Special Requirements' },
+    required: ['name', 'phone', 'address', 'city', 'zip'],
+    defaultState: 'ME'
+  };
+  var view = document.getElementById('view');
+  var DATA = null, dirty = false;
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function $(id) { return document.getElementById(id); }
+  function setUrlKey(k) {
+    try { history.replaceState(null, '', location.pathname + (k ? '?k=' + encodeURIComponent(k) : '')); } catch (e) {}
+  }
+
+  /* ---------- header ---------- */
+  function drawHeader() {
+    document.title = CFG.title;
+    $('title').textContent = CFG.title;
+    $('top').innerHTML = LOGO
+      ? '<img alt="Governor Hannah Pingree Inauguration 2027">'
+      : '<div class="fallback">Pingree Inauguration 2027</div>';
+    if (LOGO) $('top').querySelector('img').src = LOGO;
+  }
+  drawHeader();
+
+
+  /* ---------- sign-in view ---------- */
+  function showSignIn(errorText) {
+    dirty = false;
+    view.innerHTML =
+      '<p class="lead">Enter the email address you used to reserve your ceremony tickets and we\'ll email you a link ' +
+      'that opens your reservation. You\'ll then be able to verify or complete the information for each person attending.</p>' +
+      (errorText ? '<p class="msg err">' + esc(errorText) + '</p>' : '') +
+      '<form id="signin" autocomplete="on">' +
+        '<label for="em">The email address you used to reserve your tickets</label>' +
+        '<input type="email" id="em" autocomplete="email" required>' +
+        '<div class="actions"><button class="btn" type="submit" id="send">Email me my link</button></div>' +
+        '<div class="msg" id="smsg" role="status"></div>' +
+      '</form>' +
+      '<div class="box small" style="color:var(--text);margin-top:14px">If you are not able to sign in, please wait 12–24 hours and try again. Updates will occur overnight.</div>';
+    $('signin').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var btn = $('send'), m = $('smsg');
+      btn.disabled = true; m.className = 'msg'; m.textContent = 'Sending…';
+      api('requestLink', { email: $('em').value })
+        .then(function (r) {
+          btn.disabled = false;
+          m.className = 'msg ' + (r && r.ok ? 'ok' : 'err');
+          m.textContent = r ? (r.ok ? r.message : r.error) : 'Something went wrong. Please try again.';
+        })
+        .catch(function () { btn.disabled = false; m.className = 'msg err'; m.textContent = 'Something went wrong. Please try again.'; });
+    });
+  }
+
+  /* ---------- guest form view ---------- */
+  var FIELDS = [
+    // key, label, required, width class, input type, autocomplete
+    ['name',    'Legal name (first and last)', true,  'full', 'text',  'off'],
+    ['phone',   'Phone number',                true,  'full', 'tel',   'off'],   // email isn't asked for
+    ['address', 'Home street address',         true,  'full', 'text',  'off'],
+    ['city',    'City',                        true,  'city', 'text',  'off'],
+    ['state',   'State',                       false, 'st',   'text',  'off'],   // left blank → ME
+    ['zip',     'ZIP',                         true,  'zip',  'text',  'off'],
+    ['special', 'Special Requirements',        false, 'full', 'text',  'off']
+  ];
+  var MAXLEN = { name: 80, email: 120, phone: 30, address: 120, city: 60, state: 30, zip: 10, special: 300 };
+  var REQUIRED = CFG.required || ['name', 'phone', 'address', 'city', 'zip'];
+
+  function fid(oi, i, f) { return 'f' + oi + '_' + i + '_' + f; }
+
+  function render(d, flash) {
+    if (!d || !d.ok) { setUrlKey(''); showSignIn(d && d.error); return; }
+    DATA = d; dirty = false;
+    var multi = d.orders.length > 1;
+    var h = '';
+    h += '<p class="lead">Hi ' + esc(d.first || 'there') + '. Please verify or complete the details for each person attending, then click ' +
+         '<b>Save all changes</b> at the bottom.' + (multi ? ' All ' + d.orders.length + ' of your orders are listed below.' : '') + '</p>';
+    if (!multi) h += metaLine(d.orders[0]);
+    if (CFG.deadline) h += '<div class="box warn"><b>Deadline:</b> Please complete your reservation information by ' + esc(CFG.deadline) + '.</div>';
+    h += '<div class="box"><b>' + esc(CFG.idIntro) + '</b><ul>' +
+         (CFG.idItems || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+         esc(CFG.securityNote) + '</div>';
+    h += '<p class="small"><span class="req">*</span> Required. You can leave a ticket blank if you don’t know who is attending yet, and come back later.</p>';
+
+    d.orders.forEach(function (o, oi) {
+      if (multi) h += '<div class="order-h">Order ' + (oi + 1) + ' of ' + d.orders.length + '</div>' + metaLine(o);
+      for (var i = 0; i < o.total; i++) {
+        var t = o.tickets[i] || {};
+        h += '<div class="ticket" id="t' + oi + '_' + i + '">' +
+               '<div class="ticket-h"><strong>Ticket ' + (i + 1) + '</strong>' +
+                 (oi === 0 && i === 0 ? '<span class="badge">Your ticket</span>' : '') +
+                 '<span class="status" id="s' + oi + '_' + i + '"></span></div><div class="grid">';
+        FIELDS.forEach(function (F) {
+          var id = fid(oi, i, F[0]);
+          if (F[0] === 'address' && !(oi === 0 && i === 0)) {
+            var src = copySource(oi, i);
+            h += '<div class="cell full copyrow"><button type="button" class="btn secondary small" id="cp' + oi + '_' + i + '" ' +
+                 'data-o="' + oi + '" data-t="' + i + '">Use same address as ' + esc(src.label) + '</button>' +
+                 '<span class="copynote" id="cn' + oi + '_' + i + '" role="status"></span></div>';
+          }
+          h += '<div class="cell ' + F[3] + '"><label for="' + id + '">' + F[1] + (F[2] ? ' <span class="req">*</span>' : '') + '</label>' +
+               '<input type="' + F[4] + '" id="' + id + '" maxlength="' + MAXLEN[F[0]] + '" autocomplete="' + F[5] + '"' +
+               ' data-o="' + oi + '" data-t="' + i + '" value="' + esc(t[F[0]] || '') + '"></div>';
+        });
+        h += '</div></div>';
+      }
+    });
+
+    h += '<div class="actions"><button class="btn" id="save" disabled>Save all changes</button>' +
+         '<button class="btn secondary" id="signout" type="button">Sign out</button></div>';
+    h += '<div class="msg" id="msg" role="status"></div>';
+    view.innerHTML = h;
+
+    d.orders.forEach(function (o, oi) {
+      for (var i = 0; i < o.total; i++) {
+        updateStatus(oi, i);
+        FIELDS.forEach(function (F) {
+          $(fid(oi, i, F[0])).addEventListener('input', function (ev) {
+            ev.target.classList.remove('bad');
+            updateStatus(+ev.target.dataset.o, +ev.target.dataset.t);
+            markDirty();
+          });
+        });
+      }
+    });
+    view.querySelectorAll('button[id^="cp"]').forEach(function (btn) {
+      btn.addEventListener('click', function () { copyAddress(+btn.dataset.o, +btn.dataset.t); });
+    });
+    $('save').addEventListener('click', save);
+    $('signout').addEventListener('click', function () {
+      if (dirty && !confirmLeave()) return;
+      KEY = ''; DATA = null; setUrlKey(''); showSignIn();
+    });
+    if (flash) { var m = $('msg'); m.className = 'msg ok'; m.textContent = flash; }
+  }
+
+  function metaLine(o) {
+    return '<p class="meta"><b>' + o.total + ' ticket' + (o.total > 1 ? 's' : '') + '</b></p>';
+  }
+
+  /** Where "Use same address" copies from: Ticket 1 of the same order; for a later order's Ticket 1, Order 1's Ticket 1. */
+  function copySource(oi, i) {
+    var multi = DATA.orders.length > 1;
+    if (i > 0) return { o: oi, t: 0, label: multi ? 'Order ' + (oi + 1) + ', Ticket 1' : 'Ticket 1' };
+    return { o: 0, t: 0, label: 'Order 1, Ticket 1' };
+  }
+  var ADDRESS_FIELDS = ['address', 'city', 'state', 'zip'];
+  function copyAddress(oi, i) {
+    var src = copySource(oi, i), note = $('cn' + oi + '_' + i);
+    var from = {};
+    ADDRESS_FIELDS.forEach(function (f) { from[f] = $(fid(src.o, src.t, f)).value.trim(); });
+    if (!from.address && !from.city && !from.zip) {
+      note.className = 'copynote err';
+      note.textContent = 'Fill in the address on ' + src.label + ' first.';
+      return;
+    }
+    ADDRESS_FIELDS.forEach(function (f) {
+      var el = $(fid(oi, i, f));
+      el.value = from[f];
+      el.classList.remove('bad');
+    });
+    note.className = 'copynote ok';
+    note.textContent = 'Copied. You can still change it.';
+    updateStatus(oi, i);
+    markDirty();
+  }
+
+  function readTicket(oi, i) {
+    var t = {};
+    FIELDS.forEach(function (F) { t[F[0]] = $(fid(oi, i, F[0])).value.replace(/\s+/g, ' ').trim(); });
+    return t;
+  }
+  function original(oi, i) {
+    var t = (DATA.orders[oi].tickets[i]) || {}, o = {};
+    FIELDS.forEach(function (F) { o[F[0]] = String(t[F[0]] || '').replace(/\s+/g, ' ').trim(); });
+    return o;
+  }
+  function changedFields(oi, i) {
+    var now = readTicket(oi, i), was = original(oi, i);
+    return FIELDS.map(function (F) { return F[0]; }).filter(function (f) { return now[f] !== was[f]; });
+  }
+  function anything(t) { return FIELDS.some(function (F) { return t[F[0]]; }); }
+
+  /** Same rules as the server: returns '' or a message for one field the person changed. */
+  function fieldProblem(f, v) {
+    if (!v) return '';
+    var d;
+    switch (f) {
+      case 'name':
+        return v.split(' ').filter(function (w) { return /[A-Za-zÀ-ÿ]/.test(w); }).length < 2
+          ? 'please enter the full legal name (first and last), as shown on a government-issued ID.' : '';
+      case 'email': return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : '“' + v + '” doesn’t look like an email address.';
+      case 'phone':
+        d = v.replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1);
+        return d.length === 10 ? '' : 'please enter a 10-digit phone number, like (207) 555-1234.';
+      case 'address':
+        return /\b(p\s*\.?\s*o\s*\.?\s*(box|bx|b)\b|post\s*office\s*box|pobox|pob\b)/i.test(v)
+          ? 'please enter a home street address — P.O. boxes cannot be accepted.' : '';
+      case 'state': return /^[A-Za-z]{2}$/.test(v) ? '' : 'please use the 2-letter state abbreviation, like ME.';
+      case 'zip':
+        d = v.replace(/\D/g, '');
+        return d.length === 5 || d.length === 9 ? '' : 'please enter a 5-digit ZIP code, like 04101.';
+    }
+    return '';
+  }
+  function missing(t) {
+    return anything(t) ? REQUIRED.filter(function (f) { return !t[f]; }) : [];
+  }
+
+  function updateStatus(oi, i) {
+    var s = $('s' + oi + '_' + i), t = readTicket(oi, i);
+    var miss = missing(t);
+    if (!anything(t)) { s.className = 'status muted'; s.textContent = 'Not filled in yet'; }
+    else if (miss.length) { s.className = 'status need'; s.textContent = 'Incomplete'; }
+    else { s.className = 'status ok'; s.textContent = '✓ Complete'; }
+  }
+
+  function markDirty() {
+    dirty = true;
+    $('save').disabled = false;
+    var m = $('msg'); m.className = 'msg'; m.textContent = ''; delete m.dataset.leave;
+  }
+  function confirmLeave() {
+    // Inline confirm instead of a browser dialog: second click on Sign out discards changes.
+    var m = $('msg');
+    if (m.dataset.leave === '1') return true;
+    m.dataset.leave = '1';
+    m.className = 'msg err';
+    m.textContent = 'You have unsaved changes. Click Save all changes, or click Sign out again to discard them.';
+    return false;
+  }
+
+  function label(oi, i) { return (DATA.orders.length > 1 ? 'Order ' + (oi + 1) + ', ' : '') + 'Ticket ' + (i + 1); }
+  function showProblem(oi, i, text, fields) {
+    var m = $('msg');
+    m.className = 'msg err';
+    m.textContent = text;
+    (fields || []).forEach(function (f) { var el = $(fid(oi, i, f)); if (el) el.classList.add('bad'); });
+    var card = $('t' + oi + '_' + i);
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function save() {
+    var m = $('msg'), btn = $('save');
+    var updates = [], changedTickets = 0;
+    for (var oi = 0; oi < DATA.orders.length; oi++) {
+      var o = DATA.orders[oi], tickets = [];
+      for (var i = 0; i < o.total; i++) {
+        var t = readTicket(oi, i), ch = changedFields(oi, i);
+        tickets.push(t);
+        if (!ch.length) continue;                  // tickets nobody touched aren't checked (like the Celebration page)
+        changedTickets++;
+        for (var c = 0; c < ch.length; c++) {
+          var p = fieldProblem(ch[c], t[ch[c]]);
+          if (p) { showProblem(oi, i, label(oi, i) + ': ' + p, [ch[c]]); return; }
+        }
+        var miss = missing(t);
+        if (miss.length) {
+          showProblem(oi, i, label(oi, i) + ' is missing: ' + miss.map(function (f) { return CFG.labels[f]; }).join(', ') + '.', miss);
+          return;
+        }
+      }
+      updates.push({ id: o.id, tickets: tickets });
+    }
+    if (!changedTickets) { m.className = 'msg'; m.textContent = 'There are no changes to save.'; btn.disabled = true; dirty = false; return; }
+    btn.disabled = true; m.className = 'msg'; m.textContent = 'Saving…'; delete m.dataset.leave;
+    api('save', { key: KEY, updates: updates })
+      .then(function (r) {
+        if (!r || !r.ok) {
+          btn.disabled = false;
+          if (r && r.order != null) showProblem(r.order, r.ticket, r.error, r.fields || (r.field ? [r.field] : []));
+          else { m.className = 'msg err'; m.textContent = (r && r.error) || 'Could not save. Please try again.'; }
+          return;
+        }
+        dirty = false;
+        // Reload so the page shows exactly what was stored (phone, state and ZIP tidied).
+        api('getOrders', { key: KEY }).then(function (d) {
+          var incomplete = 0, blank = 0;
+          (d && d.orders || []).forEach(function (o) { o.tickets.forEach(function (t) {
+            var any = FIELDS.some(function (F) { return t[F[0]]; });
+            if (!any) blank++; else if (REQUIRED.some(function (f) { return !t[f]; })) incomplete++;
+          }); });
+          var note = 'Saved. Thank you!' +
+            (incomplete ? ' ' + incomplete + ' ticket' + (incomplete > 1 ? 's are' : ' is') + ' still incomplete.' : '') +
+            (blank ? ' ' + blank + ' ticket' + (blank > 1 ? 's are' : ' is') + ' still blank. You can come back with this same link.' : '');
+          render(d, note);
+        }).catch(function () { m.className = 'msg ok'; m.textContent = 'Saved. Thank you!'; });
+      })
+      .catch(function () { btn.disabled = false; m.className = 'msg err'; m.textContent = 'Could not save. Please try again.'; });
+  }
+
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- start ---------- */
+  // Logo and settings come from the script (so they stay in one place); the page doesn't wait for them.
+  api('config').then(function (c) {
+    if (c && c.ok) {
+      if (c.cfg) { for (var k in c.cfg) CFG[k] = c.cfg[k]; REQUIRED = CFG.required || REQUIRED; }
+      LOGO = c.logo || '';
+      drawHeader();
+    }
+  }).catch(function () {});
+
+  if (!KEY) showSignIn();
+  else api('getOrders', { key: KEY })
+    .then(render)
+    .catch(function () { showSignIn('Something went wrong loading your tickets. Please try again.'); });
+</script>
+</body>
+</html>
