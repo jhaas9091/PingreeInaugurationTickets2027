@@ -68,6 +68,9 @@
   .msg.ok { color: var(--ok); } .msg.err { color: var(--err); }
   .hidden { display: none; }
   .loading { color: var(--muted); padding: 20px 0; }
+  .give { margin: 18px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+  .give b { color: var(--text); }
+  .give a { color: var(--blue); }
   @media (max-width: 700px) { .card { margin: 14px 10px 30px; } }
 </style>
 </head>
@@ -75,7 +78,7 @@
 <div class="top" id="top"></div>
 <div class="card">
   <h1 id="title"></h1>
-  <div id="view"><div class="loading">Loading…</div></div>
+  <div id="view"><div class="loading">Please wait... page may take a moment to load.</div></div>
 </div>
 
 <script>
@@ -115,6 +118,7 @@
     defaultState: 'ME'
   };
   var view = document.getElementById('view');
+  var GIVE_HTML = '<b>Don’t Forget!</b> The Governor-elect is encouraging Maine people to donate to <a href="https://ignite.stratuslive.com/uwsme/get-involved/donate/keep-me-warm-hp" target="_blank" rel="noopener">United Way’s Keep ME Warm Fund</a>, which provides emergency heating help to Maine families, and <a href="https://giving.gsfb.org/fundraiser/7752579" target="_blank" rel="noopener">Good Shepherd Food Bank</a>, which is working to keep Mainers fed as SNAP cuts take hold. She has committed to donating a portion of the ticket proceeds from the invite-only inaugural celebration evening event. Both the inaugural ceremony and the inaugural celebration will also feature representatives for both organizations, where attendees will be able to donate in-person.';
   var DATA = null, dirty = false;
 
   /* ---------- helpers ---------- */
@@ -222,6 +226,7 @@
       }
     });
 
+    h += '<p class="give">' + GIVE_HTML + '</p>';
     h += '<div class="actions"><button class="btn" id="save" disabled>Save all changes</button>' +
          '<button class="btn secondary" id="signout" type="button">Sign out</button></div>';
     h += '<div class="msg" id="msg" role="status"></div>';
