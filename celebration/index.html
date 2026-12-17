@@ -48,6 +48,9 @@
     .forgot { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid #e2e5ea; }
     .forgot-box { margin-top: 12px; }
     .signing-in { font-size: 18px; color: var(--brand); padding: 12px 0; }
+    .give-note { margin: 18px 0 0; padding: 0 0 0 10px; border-left: 2px solid #e2e5ea; font-size: 13px; line-height: 1.5; color: #5b6474; }
+    .give-note strong { color: #1d2330; }
+    .give-note a { color: var(--accent); }
 
     /* Ticket cards */
     .ticket { border: 1px solid #e2e5ea; border-radius: 8px; padding: 14px 16px 16px; margin-bottom: 14px; }
@@ -119,7 +122,7 @@
     <h1>Inaugural Celebration (7:30pm) - Ticket Information</h1>
 
     <input type="hidden" id="keyInput" value="">
-    <p class="signing-in hidden" id="signingIn">Opening your tickets…</p>
+    <p class="signing-in hidden" id="signingIn">Please wait... page may take a moment to load.</p>
 
     <section id="login">
       <p class="sub">Enter your ActBlue order number and the email you used to buy tickets. You'll then be able to verify or complete the information for each person attending. Can't find your order number? Use the link at the bottom and we'll email you a link that opens your tickets.</p>
@@ -149,6 +152,7 @@
       <p class="notice group-notice hidden" id="groupNotice"></p>
       <p class="legend"><span class="req">*</span> Required. You can leave a ticket blank if you don't know who is attending yet, and come back later.</p>
       <div id="tickets"></div>
+      <p class="give-note"><strong>Don’t Forget!</strong> The Governor-elect is encouraging Maine people to donate to <a href="https://ignite.stratuslive.com/uwsme/get-involved/donate/keep-me-warm-hp" target="_blank" rel="noopener">United Way’s Keep ME Warm Fund</a>, which provides emergency heating help to Maine families, and <a href="https://giving.gsfb.org/fundraiser/7752579" target="_blank" rel="noopener">Good Shepherd Food Bank</a>, which is working to keep Mainers fed as SNAP cuts take hold. She has committed to donating a portion of the ticket proceeds from the invite-only inaugural celebration evening event. Both the inaugural ceremony and the inaugural celebration will also feature representatives for both organizations, where attendees will be able to donate in-person.</p>
       <p class="bottom-actions">
         <button type="button" id="saveAll" disabled>Save all changes</button>
         <button type="button" class="secondary" id="signOut">Sign out</button>
