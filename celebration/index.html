@@ -452,7 +452,7 @@
     if (adm) {
       const b = document.createElement('span');
       b.className = 'badge' + (/vip/i.test(adm) ? ' vip' : '');
-      b.textContent = adm;
+      b.textContent = /vip/i.test(adm) ? 'Main Event + Receiption' : adm;
       head.appendChild(b);
     }
     const state = document.createElement('span');
