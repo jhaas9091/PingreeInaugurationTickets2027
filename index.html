@@ -71,6 +71,16 @@
   .give { margin: 18px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); font-size: 12.5px; line-height: 1.5; color: var(--muted); }
   .give b { color: var(--text); }
   .give a { color: var(--blue); }
+  /* Confirmation after saving */
+  .done-check { width: 44px; height: 44px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); font-size: 26px; line-height: 44px; text-align: center; margin: 6px 0 10px; }
+  .done-title { font: 900 19px/1.3 var(--display); color: var(--navy); margin: 0 0 4px; }
+  .done-list { list-style: none; margin: 6px 0 14px; padding: 0; border: 1px solid var(--line); border-radius: 6px; }
+  .done-list li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--line); }
+  .done-list li:first-child { border-top: none; }
+  .done-list .who { flex: 1; }
+  .done-list .who.empty { color: var(--muted); font-style: italic; }
+  .done-list .st { font-size: 12px; white-space: nowrap; }
+  .done-list .st.ok { color: var(--ok); } .done-list .st.need { color: var(--need); }
   @media (max-width: 700px) { .card { margin: 14px 10px 30px; } }
 </style>
 </head>
@@ -119,6 +129,7 @@
   };
   var view = document.getElementById('view');
   var GIVE_HTML = '<b>Don’t Forget!</b> The Governor-elect is encouraging Maine people to donate to <a href="https://ignite.stratuslive.com/uwsme/get-involved/donate/keep-me-warm-hp" target="_blank" rel="noopener">United Way’s Keep ME Warm Fund</a>, which provides emergency heating help to Maine families, and <a href="https://giving.gsfb.org/fundraiser/7752579" target="_blank" rel="noopener">Good Shepherd Food Bank</a>, which is working to keep Mainers fed as SNAP cuts take hold. She has committed to donating a portion of the ticket proceeds from the invite-only inaugural celebration evening event. Both the inaugural ceremony and the inaugural celebration will also feature representatives for both organizations, where attendees will be able to donate in-person.';
+  var TICKETS_NOTE = '<b>Your tickets:</b> Tickets will be emailed to you as we get closer to January 6, 2027. You will not receive an email confirming the changes you made on this form, so this page is your confirmation.';
   var DATA = null, dirty = false;
 
   /* ---------- helpers ---------- */
@@ -253,6 +264,39 @@
       KEY = ''; DATA = null; setUrlKey(''); showSignIn();
     });
     if (flash) { var m = $('msg'); m.className = 'msg ok'; m.textContent = flash; }
+  }
+
+  /* ---------- confirmation page after saving ---------- */
+  function showConfirmation(d, left) {
+    DATA = d; dirty = false;
+    var multi = d.orders.length > 1, total = 0, list = '';
+    d.orders.forEach(function (o, oi) {
+      if (multi) list += '<div class="order-h">Order ' + (oi + 1) + ' of ' + d.orders.length + '</div>';
+      list += '<ul class="done-list">';
+      for (var i = 0; i < o.total; i++) {
+        total++;
+        var t = o.tickets[i] || {};
+        var any = FIELDS.some(function (F) { return t[F[0]]; });
+        var done = any && !REQUIRED.some(function (f) { return !t[f]; });
+        list += '<li><strong>Ticket ' + (i + 1) + '</strong>' +
+                '<span class="who' + (t.name ? '' : ' empty') + '">' + esc(t.name || 'No name yet') + '</span>' +
+                '<span class="st ' + (done ? 'ok' : 'need') + '">' + (done ? '✓ Complete' : any ? 'Incomplete' : 'Not filled in yet') + '</span></li>';
+      }
+      list += '</ul>';
+    });
+    var h = '<div class="done-check">✓</div>' +
+            '<p class="done-title">Thank you! Your reservation information has been saved.</p>' +
+            '<p class="lead">Here is a summary of your ' + (total === 1 ? 'ticket' : total + ' tickets') + '.</p>' + list;
+    if (left) h += '<div class="box warn"><b>' + left + (left === 1 ? ' ticket still needs' : ' tickets still need') +
+                   ' information.</b> You can come back with this same link to finish' + (CFG.deadline ? ' by ' + esc(CFG.deadline) : '') + '.</div>';
+    h += '<div class="box">' + TICKETS_NOTE + '</div>';
+    h += '<p class="give">' + GIVE_HTML + '</p>';
+    h += '<div class="actions"><button class="btn" id="doneBack" type="button">Review or edit my tickets</button>' +
+         '<button class="btn secondary" id="doneOut" type="button">Sign out</button></div>';
+    view.innerHTML = h;
+    window.scrollTo(0, 0);
+    $('doneBack').addEventListener('click', function () { render(DATA); window.scrollTo(0, 0); });
+    $('doneOut').addEventListener('click', function () { KEY = ''; DATA = null; setUrlKey(''); showSignIn(); });
   }
 
   function metaLine(o) {
@@ -404,7 +448,8 @@
           var note = 'Saved. Thank you!' +
             (incomplete ? ' ' + incomplete + ' ticket' + (incomplete > 1 ? 's are' : ' is') + ' still incomplete.' : '') +
             (blank ? ' ' + blank + ' ticket' + (blank > 1 ? 's are' : ' is') + ' still blank. You can come back with this same link.' : '');
-          render(d, note);
+          if (d && d.ok) showConfirmation(d, incomplete + blank);
+          else render(d, note);
         }).catch(function () { m.className = 'msg ok'; m.textContent = 'Saved. Thank you!'; });
       })
       .catch(function () { btn.disabled = false; m.className = 'msg err'; m.textContent = 'Could not save. Please try again.'; });
