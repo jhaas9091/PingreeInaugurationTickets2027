@@ -98,6 +98,20 @@
     button.small { padding: 5px 10px; font-size: 13px; }
     .copynote { font-size: 13px; }
     .copynote.ok-note { color: #067647; } .copynote.err-note { color: var(--error); }
+    .tickets-notice { margin: 0 0 14px; }
+
+    /* Confirmation after saving */
+    .done-check { width: 48px; height: 48px; border-radius: 50%; background: #e7f6ec; color: #067647; font-size: 28px; line-height: 48px; text-align: center; margin: 0 0 12px; }
+    .done-title { font-family: var(--heading-font); font-size: 22px; font-weight: 800; color: var(--brand); margin: 0 0 6px; }
+    .done-list { list-style: none; margin: 16px 0; padding: 0; border: 1px solid #e2e5ea; border-radius: 8px; }
+    .done-list li { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 10px 14px; border-top: 1px solid #e2e5ea; font-size: 15px; }
+    .done-list li:first-child { border-top: none; }
+    .done-list .who { flex: 1; min-width: 120px; }
+    .done-list .who.empty { color: #8a93a3; font-style: italic; }
+    .done-list .st { font-size: 13px; white-space: nowrap; }
+    .done-list .st.done { color: #067647; }
+    .done-list .st.todo { color: #b45309; }
+    .done-todo { margin: 0 0 14px; border-left-color: #d97706; background: #fff8eb; }
 
     @media (max-width: 640px) {
       .card { padding: 18px; }
@@ -158,6 +172,20 @@
         <button type="button" class="secondary" id="signOut">Sign out</button>
       </p>
       <div class="event-note hidden" id="eventNote"></div>
+    </section>
+
+    <section id="done" class="hidden">
+      <div class="done-check">✓</div>
+      <p class="done-title">Thank you! Your ticket information has been saved.</p>
+      <p class="sub" id="doneSub"></p>
+      <ul class="done-list" id="doneList"></ul>
+      <div class="notice done-todo hidden" id="doneTodo"></div>
+      <div class="notice tickets-notice"><strong>Your tickets:</strong> Tickets will be emailed to you as we get closer to January 6, 2027. You will not receive an email confirming the changes you made on this form, so this page is your confirmation.</div>
+      <p class="give-note"><strong>Don’t Forget!</strong> The Governor-elect is encouraging Maine people to donate to <a href="https://ignite.stratuslive.com/uwsme/get-involved/donate/keep-me-warm-hp" target="_blank" rel="noopener">United Way’s Keep ME Warm Fund</a>, which provides emergency heating help to Maine families, and <a href="https://giving.gsfb.org/fundraiser/7752579" target="_blank" rel="noopener">Good Shepherd Food Bank</a>, which is working to keep Mainers fed as SNAP cuts take hold. She has committed to donating a portion of the ticket proceeds from the invite-only inaugural celebration evening event. Both the inaugural ceremony and the inaugural celebration will also feature representatives for both organizations, where attendees will be able to donate in-person.</p>
+      <p class="bottom-actions">
+        <button type="button" id="doneBack">Review or edit my tickets</button>
+        <button type="button" class="secondary" id="doneSignOut">Sign out</button>
+      </p>
     </section>
 
     <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -230,12 +258,12 @@
   }
 
   // savedKeys: tickets this call saves. Unsaved typing in any OTHER ticket is kept after redrawing.
-  function call(fnName, args, okMsg, savedKeys) {
+  function call(fnName, args, okMsg, savedKeys, after) {
     setBusy(true);
     setStatus(fnName === 'login' ? 'One moment…' : 'Saving…');
     const keep = unsavedEdits().filter(e => !(savedKeys || []).includes(e.key));
     api(fnName, args)
-      .then(v => { setBusy(false); render(v); restoreEdits(keep); setStatus(okMsg || '', okMsg ? 'ok' : ''); })
+      .then(v => { setBusy(false); render(v); restoreEdits(keep); setStatus(okMsg || '', okMsg ? 'ok' : ''); if (after) after(); })
       .catch(err => { setBusy(false); refresh(); setStatus((err && err.message) || String(err), 'error'); });
   }
 
@@ -269,16 +297,21 @@
   function isComplete(fields, ed) { return requiredFor(ed).every(h => String(fields[h] || '').trim() !== ''); }
   function isBlank(fields) { return view.editable.every(h => String(fields[h] || '').trim() === ''); }
 
+  // Status of a ticket as saved: [text, css class]
+  function savedStatus(ed) {
+    const saved = ed.row.fields;
+    const groupTicket = ed.row.mine || ed === editors[0];
+    return isBlank(saved) ? ['Not filled in yet', '']
+      : !isComplete(saved, ed) ? ['Incomplete', '']
+      : (groupTicket && !groupOk(false) && !hasGroupContact(saved)) ? ['Needs phone & address', 'warn']
+      : ['✓ Complete', 'done'];
+  }
+
   function refresh() {
     if (!view) return;        // not signed in yet (e.g. a sign-in just failed)
     editors.forEach(ed => {
       ed.inputs.forEach(i => i.classList.toggle('changed', i.value !== orig(ed, i)));
-      const saved = ed.row.fields;
-      const groupTicket = ed.row.mine || ed === editors[0];
-      const st = isBlank(saved) ? ['Not filled in yet', '']
-        : !isComplete(saved, ed) ? ['Incomplete', '']
-        : (groupTicket && !groupOk(false) && !hasGroupContact(saved)) ? ['Needs phone & address', 'warn']
-        : ['✓ Complete', 'done'];
+      const st = savedStatus(ed);
       ed.state.textContent = isDirty(ed) ? 'Unsaved changes' : st[0];
       ed.state.className = 'ticket-state ' + (isDirty(ed) ? '' : st[1]);
     });
@@ -440,6 +473,8 @@
     return wrap;
   }
 
+  const admLabel = (adm) => /vip/i.test(adm) ? 'Main Event + Reception' : adm;
+
   function ticketCard(row, n) {
     const card = document.createElement('div');
     card.className = 'ticket';
@@ -452,7 +487,7 @@
     if (adm) {
       const b = document.createElement('span');
       b.className = 'badge' + (/vip/i.test(adm) ? ' vip' : '');
-      b.textContent = /vip/i.test(adm) ? 'Main Event + Receiption' : adm;
+      b.textContent = admLabel(adm);
       head.appendChild(b);
     }
     const state = document.createElement('span');
@@ -485,6 +520,7 @@
     view = v;
     editors.length = 0;
     $('login').classList.add('hidden');
+    $('done').classList.add('hidden');
     $('list').classList.remove('hidden');
 
     const editableCount = v.rows.length;
@@ -585,8 +621,65 @@
     const changes = changed.map(ed => ({ key: ed.row.key, fields: fieldsOf(ed) }));
     call('saveRows', [creds, changes],
       'Saved ' + changes.length + (changes.length === 1 ? ' ticket.' : ' tickets.'),
-      changes.map(c => c.key));
+      changes.map(c => c.key), showConfirmation);
   });
+
+  /* ---------- Confirmation page after saving ---------- */
+
+  function showConfirmation() {
+    const list = $('doneList');
+    list.replaceChildren();
+    let left = 0;
+    editors.forEach((ed, i) => {
+      const f = ed.row.fields;
+      const st = savedStatus(ed);
+      const done = st[1] === 'done';
+      if (!done) left++;
+      const li = document.createElement('li');
+      const t = document.createElement('strong');
+      t.textContent = 'Ticket ' + (i + 1);
+      li.appendChild(t);
+      const adm = String(f['Admission'] || '').trim();
+      if (adm) {
+        const b = document.createElement('span');
+        b.className = 'badge' + (/vip/i.test(adm) ? ' vip' : '');
+        b.textContent = admLabel(adm);
+        li.appendChild(b);
+      }
+      const who = document.createElement('span');
+      const name = String(f['Name'] || '').trim();
+      who.className = 'who' + (name ? '' : ' empty');
+      who.textContent = name || 'No name yet';
+      li.appendChild(who);
+      const s2 = document.createElement('span');
+      s2.className = 'st ' + (done ? 'done' : 'todo');
+      s2.textContent = st[0];
+      li.appendChild(s2);
+      list.appendChild(li);
+    });
+    const n = editors.length;
+    $('doneSub').textContent = 'Here is a summary of your ' + (n === 1 ? 'ticket' : n + ' tickets') + '.';
+    const todo = $('doneTodo');
+    todo.replaceChildren();
+    if (left) {
+      const b = document.createElement('strong');
+      b.textContent = left + (left === 1 ? ' ticket still needs' : ' tickets still need') + ' information. ';
+      todo.appendChild(b);
+      todo.appendChild(document.createTextNode('You can come back with this same link to finish' +
+        (view && view.deadline ? ' by ' + view.deadline : '') + '.'));
+    }
+    todo.classList.toggle('hidden', !left);
+    setStatus('');
+    $('list').classList.add('hidden');
+    $('done').classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }
+  $('doneBack').addEventListener('click', () => {
+    $('done').classList.add('hidden');
+    $('list').classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+  $('doneSignOut').addEventListener('click', () => { $('signOut').click(); });
 
   window.addEventListener('beforeunload', (e) => {
     if (unsavedEdits().length) { e.preventDefault(); e.returnValue = ''; }
@@ -656,6 +749,7 @@
     $('keyInput').value = '';
     clearUrl();
     $('list').classList.add('hidden');
+    $('done').classList.add('hidden');
     $('login').classList.remove('hidden');
     setStatus('');
   });
