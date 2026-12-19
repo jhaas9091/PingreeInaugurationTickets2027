@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:ital,wght@0,600;1,700&family=Inter:wght@400;600&display=swap">
 <style>
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: #EEF2F8; font-family: 'Inter', Arial, sans-serif; color: #0B1A45; }
   .wrap { max-width: 920px; margin: 0 auto; padding: 28px 16px 56px; }
   .top { text-align: center; margin-bottom: 24px; }
@@ -69,6 +70,18 @@
                       text-transform: uppercase; color: #0B1A45; }
   .ticket .safety p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--noteInk); text-align: center; }
   .ticket .num { font-size: 12px; letter-spacing: 1px; color: var(--label); }
+
+  /* Ink-saving version for the letter-paper printout: color blocks become outlines. */
+  .ticket.ink { box-shadow: none; border: 2px solid var(--head); }
+  .ticket.ink .head { background: #fff; color: var(--head); margin: 14px 14px 0; height: 306px;
+                      border: 2px solid var(--head); border-radius: 12px; }
+  .ticket.ink .stars { color: var(--line); }
+  .ticket.ink .year, .ticket.ink .tag { color: var(--head); }
+  .ticket.ink .notch { top: 303px; background: #fff; border: 2px solid var(--head); }
+  .ticket.ink .notch.l { left: -17px; } .ticket.ink .notch.r { right: -17px; }
+  .ticket.ink .chip { background: #fff; border: 2px solid var(--line); padding: 3px 8px; color: var(--head); }
+  .ticket.ink.premium .chip { border: 5px double var(--line); padding: 2px 8px; }
+  .ticket.ink .safety { background: #fff; border: 2px solid var(--line); border-top-width: 4px; }
 </style>
 </head>
 <body>
@@ -77,7 +90,8 @@
     <h1 id="hello">Your tickets</h1>
     <p id="lead">Loading your tickets…</p>
     <div class="actions" id="actions" hidden>
-      <button class="btn" id="all" type="button">Download all tickets (PDF)</button>
+      <button class="btn" id="all" type="button" hidden>Download all tickets (PDF)</button>
+      <button class="btn light" id="letter" type="button">Print on letter paper (PDF)</button>
     </div>
   </div>
   <div class="grid" id="grid" aria-live="polite"></div>
@@ -103,11 +117,11 @@
   };
   var INDIGO = { head: '#3B5491', stars: STAR('#4862A0', '#435C9A'), tint: '#DCEBFA', dash: '#A9B8D6', label: '#4A5E8F', noteInk: '#283C70', ink: '#3B5491' };
   var NAVY   = { head: '#0B1A45', stars: STAR('#1A2C64', '#16275A'), tint: '#C9DDF2', dash: '#9DB4D1', label: '#3F5683', noteInk: '#1E3264', ink: '#0B1A45' };
-  var GOLD = { accent: '#FCB908', noteBg: '#FFF7DE' };
+  var GOLD = { accent: '#FCB908', noteBg: '#FFF7DE', line: '#9A6B00', premium: 1 };
   var PALETTES = {
-    'General Admission':      Object.assign({}, INDIGO, { accent: '#9AD3FA', noteBg: '#EEF5FD' }),
+    'General Admission':      Object.assign({}, INDIGO, { accent: '#9AD3FA', noteBg: '#EEF5FD', line: '#1F6FB8' }),
     'Special Admission':      Object.assign({}, INDIGO, GOLD),
-    'Main Event':             Object.assign({}, NAVY, { accent: '#5AA9E6', noteBg: '#F2F7FC' }),
+    'Main Event':             Object.assign({}, NAVY, { accent: '#5AA9E6', noteBg: '#F2F7FC', line: '#1F6FB8' }),
     'Main Event + Reception': Object.assign({}, NAVY, GOLD),
   };
 
@@ -124,14 +138,14 @@
     return k.trim().replace(/[.,;:)\]>'"]+$/, '');
   }
 
-  function ticketHtml(t) {
+  function ticketHtml(t, ink) {
     var p = PALETTES[t.admission] || PALETTES[EVENT === 'ceremony' ? 'General Admission' : 'Main Event'];
-    var vars = Object.keys(p).map(function (k) { return '--' + k + ':' + p[k]; }).join(';');
+    var vars = Object.keys(p).filter(function (k) { return k !== 'premium'; }).map(function (k) { return '--' + k + ':' + p[k]; }).join(';');
     var facts = '<div class="fact wide"><span class="k">Guest</span><span class="v">' + esc(t.name) + '</span></div>' +
       INFO.facts.map(function (f) {
         return '<div class="fact' + (f.wide ? ' wide' : '') + '"><span class="k">' + esc(f.k) + '</span><span class="v">' + esc(f.v) + '</span></div>';
       }).join('');
-    return '<div class="ticket" style="' + esc(vars) + '" role="img" aria-label="' +
+    return '<div class="ticket' + (ink ? ' ink' : '') + (p.premium ? ' premium' : '') + '" style="' + esc(vars) + '" role="img" aria-label="' +
         esc(INFO.event + ' ticket for ' + t.name + ', ' + t.admission + ', number ' + t.number) + '">' +
       '<div class="head"><span class="stars">\u2605\u2605\u2605\u2605\u2605</span><h3>Hannah<br>Pingree</h3>' +
         '<span class="year">Inauguration 2027</span><span class="tag">Our Maine. Our Future.</span></div>' +
@@ -158,10 +172,10 @@
 
   // Draws one ticket into a PDF page. A fresh, unscaled copy is drawn off-screen so the PDF is
   // always full size, whatever the screen size.
-  function drawTicket(t) {
+  function drawTicket(t, ink) {
     var holder = document.createElement('div');
     holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:400px;height:820px;--page:#FFFFFF';
-    holder.innerHTML = ticketHtml(t);
+    holder.innerHTML = ticketHtml(t, ink);
     var el = holder.firstChild;
     el.style.boxShadow = 'none';
     document.body.appendChild(holder);
@@ -184,16 +198,46 @@
     return chain.then(function () { return pdf; });
   }
 
+  // US Letter (8.5 x 11 in), two tickets side by side per page, each with a dotted cut line.
+  function makeLetterPdf(list) {
+    var jsPDF = window.jspdf.jsPDF;
+    var PW = 612, PH = 792;                    // points
+    var w = 252, h = w * 820 / 400, gap = 36;  // each ticket 3.5 x 7.2 in
+    var x0 = (PW - (2 * w + gap)) / 2, y0 = (PH - h) / 2 - 10;
+    var pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'portrait' });
+    var chain = Promise.resolve();
+    list.forEach(function (t, i) {
+      chain = chain.then(function () { return drawTicket(t, true); }).then(function (canvas) {
+        var slot = i % 2;
+        if (i && !slot) pdf.addPage('letter', 'portrait');
+        var x = x0 + slot * (w + gap);
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', x, y0, w, h);
+        pdf.setLineDashPattern([3, 3], 0);
+        pdf.setDrawColor(150);
+        pdf.setLineWidth(0.6);
+        pdf.rect(x - 8, y0 - 8, w + 16, h + 16);
+        if (!slot) {
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(9);
+          pdf.setTextColor(90);
+          pdf.text('Cut along the dotted lines. Each guest brings their own ticket and a government-issued photo ID.',
+            PW / 2, y0 + h + 34, { align: 'center' });
+        }
+      });
+    });
+    return chain.then(function () { return pdf; });
+  }
+
   function busy(btn, on, label) {
     btn.disabled = on;
     if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || 'Preparing…'; }
     else if (btn.dataset.label) btn.textContent = btn.dataset.label;
   }
 
-  function download(list, name, btn) {
+  function download(list, name, btn, maker) {
     busy(btn, true);
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve())
-      .then(function () { return makePdf(list); })
+      .then(function () { return (maker || makePdf)(list); })
       .then(function (pdf) { pdf.save(name); })
       .catch(function () { alert('Sorry, the download didn\u2019t work. Please try again, or take a screenshot of your ticket.'); })
       .then(function () { busy(btn, false); });
@@ -231,8 +275,14 @@
       }).join(''),
     });
     $('note').hidden = false;
-    if (ready.length > 1) {
+    if (ready.length) {
       $('actions').hidden = false;
+      $('letter').onclick = function () {
+        download(ready, fileName({ name: (res.first || 'All') + ' - printable letter' }), $('letter'), makeLetterPdf);
+      };
+    }
+    if (ready.length > 1) {
+      $('all').hidden = false;
       $('all').onclick = function () { download(ready, fileName({ name: (res.first || 'All') + ' - all tickets' }), $('all')); };
     }
     Array.prototype.forEach.call(document.querySelectorAll('button[data-i]'), function (b) {
