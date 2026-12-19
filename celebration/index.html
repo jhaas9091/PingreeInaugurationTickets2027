@@ -1,319 +1,758 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
-<title>Inaugural Celebration - Your Tickets</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:ital,wght@0,600;1,700&family=Inter:wght@400;600&display=swap">
-<style>
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  body { margin: 0; background: #EEF2F8; font-family: 'Inter', Arial, sans-serif; color: #0B1A45; }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 16px 56px; }
-  .top { text-align: center; margin-bottom: 24px; }
-  .top h1 { font-family: 'Libre Caslon Text', Georgia, serif; font-size: 28px; margin: 0 0 8px; }
-  .top p { margin: 0 auto; max-width: 560px; font-size: 16px; line-height: 1.5; color: #33466F; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 22px;
-         border: 0; border-radius: 8px; background: #0B1A45; color: #fff; font: 600 16px 'Inter', Arial, sans-serif;
-         cursor: pointer; text-decoration: none; }
-  .btn:hover { background: #1E3264; }
-  .btn.light { background: #fff; color: #0B1A45; box-shadow: inset 0 0 0 2px #0B1A45; }
-  .btn[disabled] { opacity: .6; cursor: progress; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 18px; }
-  .grid { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
-  .slot { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .fit { width: 400px; height: 820px; }
-  .msg { max-width: 560px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 24px; font-size: 17px; line-height: 1.55;
-         box-shadow: 0 1px 3px rgba(11,26,69,.12); text-align: center; }
-  .todo { width: 400px; min-height: 300px; border: 2px dashed #9DB4D1; border-radius: 20px; background: #fff; display: flex;
-          flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px; text-align: center; }
-  .todo h2 { font-family: 'Libre Caslon Text', Georgia, serif; font-size: 22px; margin: 0; }
-  .todo p { margin: 0; font-size: 15px; line-height: 1.5; color: #33466F; }
-  .note { font-size: 13px; color: #33466F; text-align: center; margin-top: 28px; line-height: 1.5; }
-  @media (max-width: 440px) {
-    .fit { width: 320px; height: 656px; }
-    .fit > .ticket { transform: scale(.8); transform-origin: top left; }
-    .todo { width: 320px; }
-  }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inaugural Celebration (7:30pm) - Ticket Information</title>
+  <style>
+    /* ===== BRANDING: colors and fonts ===== */
+    :root {
+      --brand: #061741;         /* logo navy: headings, buttons, rules */
+      --brand-dark: #020b24;    /* button hover */
+      --accent: #1574c7;        /* logo blue: focus rings, notice edge */
+      --brand-tint: #eaf3fb;    /* soft blue background */
+      --error: #b42318;
+      --heading-font: "Helvetica Neue", Arial, system-ui, sans-serif;
+      --body-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    /* ====================================== */
 
-  /* ---- The ticket (400 x 820, same design as the canvas) ---- */
-  .ticket { position: relative; width: 400px; height: 820px; display: flex; flex-direction: column; background: #fff;
-            border-radius: 20px; overflow: hidden; color: var(--ink); box-shadow: 0 2px 10px rgba(11,26,69,.12); }
-  .ticket .head { height: 320px; flex: none; position: relative; background-color: var(--head); background-image: var(--stars);
-                  color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
-  .ticket .stars { font-size: 13px; letter-spacing: 8px; color: var(--accent); }
-  .ticket h3 { margin: 0; font-family: 'Libre Caslon Text', Georgia, serif; font-weight: 700; font-size: 44px; line-height: 1.02;
-               letter-spacing: 1px; text-transform: uppercase; }
-  .ticket .year { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 700; font-size: 20px;
-                  letter-spacing: 3px; text-transform: uppercase; color: var(--accent); }
-  .ticket .tag { font-family: 'Libre Caslon Text', Georgia, serif; font-style: italic; font-size: 15px; color: var(--tint); }
-  .ticket .notch { position: absolute; top: 305px; width: 30px; height: 30px; border-radius: 50%; background: var(--page, #EEF2F8); }
-  .ticket .notch.l { left: -15px; } .ticket .notch.r { right: -15px; }
-  .ticket .tear { height: 0; border-top: 2px dashed var(--dash); margin: 0 22px; }
-  .ticket .body { flex: 1; padding: 24px 30px 28px; display: flex; flex-direction: column; gap: 16px; }
-  .ticket .event { font-family: 'Libre Caslon Text', Georgia, serif; font-weight: 700; font-size: 24px; }
-  .ticket .chip { align-self: flex-start; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 14px;
-                  letter-spacing: 2px; text-transform: uppercase; color: #0B1A45; background: var(--accent); padding: 5px 10px; border-radius: 4px; }
-  .ticket .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
-  .ticket .fact { display: flex; flex-direction: column; gap: 3px; }
-  .ticket .fact.wide { grid-column: span 2; }
-  .ticket .k { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--label); }
-  .ticket .v { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
-  .ticket .foot { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; }
-  .ticket .safety { width: 100%; background: var(--noteBg); border-top: 3px solid var(--accent); border-radius: 6px; padding: 14px 16px;
-                    display: flex; flex-direction: column; gap: 6px; }
-  .ticket .safety b { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 2px;
-                      text-transform: uppercase; color: #0B1A45; }
-  .ticket .safety p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--noteInk); text-align: center; }
-  .ticket .num { font-size: 12px; letter-spacing: 1px; color: var(--label); }
+    body { font-family: var(--body-font); margin: 0; background: #f6f7f9; color: #1d2330; }
+    .brand-bar { background: #fff; border-bottom: 6px solid var(--brand); }
+    .brand-inner { max-width: 820px; margin: 0 auto; padding: 22px 20px 18px; text-align: center; }
+    .brand-inner img { height: 120px; width: auto; display: inline-block; }
+    main { max-width: 820px; margin: 32px auto 48px; padding: 0 20px; }
+    .card { background: #fff; border: 1px solid #e2e5ea; border-radius: 10px; padding: 24px; }
+    h1 { font-family: var(--heading-font); font-size: 24px; font-weight: 800; letter-spacing: -.01em; margin: 0 0 6px; color: var(--brand); }
+    .notice { background: var(--brand-tint); border-left: 4px solid var(--accent); border-radius: 6px; padding: 12px 14px; margin: 20px 0 0; font-size: 14px; line-height: 1.45; }
+    .sub { margin: 0 0 18px; color: #5b6474; line-height: 1.45; }
+    .meta { color: #5b6474; font-size: 15px; margin: 0 0 14px; }
+    .meta strong { color: var(--brand); }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #c9ced6; border-radius: 6px; font-size: 15px; font-family: inherit; background: #fff; }
+    input:focus { outline: 2px solid var(--accent); border-color: var(--brand); }
+    input::placeholder { color: #b3b9c4; }
+    input.state:not(:placeholder-shown) { text-transform: uppercase; }
+    button { padding: 9px 16px; border-radius: 6px; border: 1px solid var(--brand); background: var(--brand); color: #fff; font-size: 14px; cursor: pointer; }
+    button:not(:disabled):not(.secondary):hover { background: var(--brand-dark); }
+    button.secondary { background: #fff; color: #1d2330; border-color: #c9ced6; }
+    button:disabled { opacity: .45; cursor: default; }
+    .hint { font-weight: 400; color: #5b6474; font-size: 13px; }
+    .req { color: var(--error); }
+    .status { margin-top: 16px; min-height: 20px; font-size: 14px; }
+    .status.error { color: var(--error); }
+    .status.ok { color: #067647; }
+    .hidden { display: none; }
+    .linklike { background: none; border: none; color: var(--accent); padding: 0; font-size: 15px; text-decoration: underline; cursor: pointer; }
+    button.linklike:not(:disabled):hover { background: none; color: var(--brand); }
+    .forgot { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid #e2e5ea; }
+    .forgot-box { margin-top: 12px; }
+    .signing-in { font-size: 18px; color: var(--brand); padding: 12px 0; }
+    .give-note { margin: 18px 0 0; padding: 0 0 0 10px; border-left: 2px solid #e2e5ea; font-size: 13px; line-height: 1.5; color: #5b6474; }
+    .give-note strong { color: #1d2330; }
+    .give-note a { color: var(--accent); }
 
-  /* Ink-saving version for the letter-paper printout: color blocks become outlines. */
-  .ticket.ink { box-shadow: none; border: 2px solid var(--head); }
-  .ticket.ink .head { background: #fff; color: var(--head); margin: 14px 14px 0; height: 306px;
-                      border: 2px solid var(--head); border-radius: 12px; }
-  .ticket.ink .stars { color: var(--line); }
-  .ticket.ink .year, .ticket.ink .tag { color: var(--head); }
-  .ticket.ink .notch { top: 303px; background: #fff; border: 2px solid var(--head); }
-  .ticket.ink .notch.l { left: -17px; } .ticket.ink .notch.r { right: -17px; }
-  .ticket.ink .chip { background: #fff; border: 2px solid var(--line); padding: 3px 8px; color: var(--head); }
-  .ticket.ink.premium .chip { border: 5px double var(--line); padding: 2px 8px; }
-  .ticket.ink .safety { background: #fff; border: 2px solid var(--line); border-top-width: 4px; }
-</style>
+    /* Ticket cards */
+    .ticket { border: 1px solid #e2e5ea; border-radius: 8px; padding: 14px 16px 16px; margin-bottom: 14px; }
+    .ticket.has-error { border-color: var(--error); }
+    .ticket-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+    .ticket-head h3 { margin: 0; font-size: 16px; color: var(--brand); }
+    .badge { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--brand-tint); color: var(--accent); }
+    .badge.vip { background: var(--brand); color: #fff; }
+    .ticket-state { margin-left: auto; font-size: 13px; color: #5b6474; }
+    .ticket.locked { background: #fafbfc; }
+    .badge.mine { background: #e7f6ec; color: #067647; }
+    .security-notice { margin: 0 0 14px; font-size: 16px; }
+    .event-note { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid #e2e5ea; font-size: 15px; line-height: 1.5; color: #5b6474; }
+    .event-note strong { color: #1d2330; }
+    .event-note a { color: var(--brand); }
+    .deadline-notice { margin: 0 0 14px; font-size: 18px; border-left: 6px solid #d97706; background: #fff4d6; }
+    .id-list { margin: 6px 0 6px; padding-left: 22px; }
+    .id-list li { margin: 2px 0; }
+    .req-group { color: #b45309; font-weight: 700; }
+    .group-notice { margin: 0 0 14px; border-left-color: #d97706; background: #fff8eb; }
+    .locked-note { font-size: 13px; color: #5b6474; margin: -2px 0 10px; }
+    .ro { grid-column: span 3; }
+    .ro.w6 { grid-column: span 6; }
+    .ro.w2 { grid-column: span 2; } .ro.w1 { grid-column: span 1; }
+    .ro .k { font-size: 12px; font-weight: 600; color: #5b6474; }
+    .ro .v { font-size: 15px; padding: 2px 0; min-height: 20px; word-break: break-word; }
+    .ro .v.none { color: #a3aab6; }
+    .ticket-head { flex-wrap: wrap; }
+    .ticket-state.done { color: #067647; }
+    .ticket-state.warn { color: #b45309; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 12px; }
+    .field { grid-column: span 3; }
+    .field.w6 { grid-column: span 6; }
+    .field.w3 { grid-column: span 3; }
+    .field.w2 { grid-column: span 2; }
+    .field.w1 { grid-column: span 1; }
+    .field label { font-size: 13px; font-weight: 600; color: #3d4555; margin-bottom: 4px; }
+    .field input.changed { border-color: var(--accent); background: var(--brand-tint); }
+    .field input.invalid { border-color: var(--error); background: #fef3f2; }
+    .field .err { color: var(--error); font-size: 12px; margin-top: 3px; }
+    .legend { font-size: 13px; color: #5b6474; margin: -6px 0 14px; }
+    .empty-note { color: #5b6474; font-style: italic; padding: 8px 0; }
+    .bottom-actions { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .copyrow { grid-column: span 6; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    button.small { padding: 5px 10px; font-size: 13px; }
+    .copynote { font-size: 13px; }
+    .copynote.ok-note { color: #067647; } .copynote.err-note { color: var(--error); }
+    .tickets-notice { margin: 0 0 14px; }
+
+    /* Confirmation after saving */
+    .done-check { width: 48px; height: 48px; border-radius: 50%; background: #e7f6ec; color: #067647; font-size: 28px; line-height: 48px; text-align: center; margin: 0 0 12px; }
+    .done-title { font-family: var(--heading-font); font-size: 22px; font-weight: 800; color: var(--brand); margin: 0 0 6px; }
+    .done-list { list-style: none; margin: 16px 0; padding: 0; border: 1px solid #e2e5ea; border-radius: 8px; }
+    .done-list li { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 10px 14px; border-top: 1px solid #e2e5ea; font-size: 15px; }
+    .done-list li:first-child { border-top: none; }
+    .done-list .who { flex: 1; min-width: 120px; }
+    .done-list .who.empty { color: #8a93a3; font-style: italic; }
+    .done-list .st { font-size: 13px; white-space: nowrap; }
+    .done-list .st.done { color: #067647; }
+    .done-list .st.todo { color: #b45309; }
+    .done-todo { margin: 0 0 14px; border-left-color: #d97706; background: #fff8eb; }
+
+    @media (max-width: 640px) {
+      .card { padding: 18px; }
+      .ticket { padding: 12px; }
+      .field, .field.w3 { grid-column: span 6; }
+      .field.w2 { grid-column: span 3; }   /* City | State+ZIP pair up */
+      .field.w1 { grid-column: span 3; }
+      .ro, .ro.w6 { grid-column: span 6; }
+      .ro.w2, .ro.w1 { grid-column: span 3; }
+      .bottom-actions button { flex: 1; }
+    }
+  </style>
 </head>
 <body>
-<main class="wrap">
-  <div class="top" id="top">
-    <h1 id="hello">Your tickets</h1>
-    <p id="lead">Loading your tickets…</p>
-    <div class="actions" id="actions" hidden>
-      <button class="btn" id="all" type="button" hidden>Download all tickets (PDF)</button>
-      <button class="btn light" id="letter" type="button">Print on letter paper (PDF)</button>
-    </div>
+<header class="brand-bar">
+  <div class="brand-inner">
+    <img src="data:image/png;base64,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" alt="Governor Hannah Pingree Inauguration 2027">
   </div>
-  <div class="grid" id="grid" aria-live="polite"></div>
-  <p class="note" id="note" hidden>Show your ticket on your phone or bring a printed copy, along with a government-issued photo ID.
-    Questions? Email <a href="mailto:julie.haas@hannahpingreetransition.com">julie.haas@hannahpingreetransition.com</a>.</p>
+</header>
+<main>
+  <div class="card">
+    <h1>Inaugural Celebration (7:30pm) - Ticket Information</h1>
+
+    <input type="hidden" id="keyInput" value="">
+    <p class="signing-in hidden" id="signingIn">Please wait... page may take a moment to load.</p>
+
+    <section id="login">
+      <p class="sub">Enter your ActBlue order number and the email you used to buy tickets. You'll then be able to verify or complete the information for each person attending. Can't find your order number? Use the link at the bottom and we'll email you a link that opens your tickets.</p>
+      <form id="loginForm" onsubmit="return false">
+        <label for="receiptInput">Order number <span class="hint">(starts with "AB", in your ActBlue receipt email)</span></label>
+        <input type="text" id="receiptInput" autocomplete="off" spellcheck="false" placeholder="AB123456789" value="">
+        <label for="emailInput" style="margin-top:14px">Email address</label>
+        <input type="email" id="emailInput" autocomplete="email" spellcheck="false" value="">
+        <p style="margin:16px 0 0"><button type="submit">Continue</button></p>
+      </form>
+      <div class="forgot">
+        <button type="button" class="linklike" id="forgotToggle">Can't find your order number? Email me a link that signs me in</button>
+        <form id="forgotForm" class="forgot-box hidden" onsubmit="return false">
+          <label for="forgotEmail">The email address you used to buy tickets</label>
+          <input type="email" id="forgotEmail" autocomplete="email" spellcheck="false">
+          <p style="margin:12px 0 0"><button type="submit">Email me my link</button></p>
+        </form>
+      </div>
+      <p class="notice">If you are not able to sign in, please wait 12–24 hours and try again. Updates will occur overnight.</p>
+    </section>
+
+    <section id="list" class="hidden">
+      <p class="sub" id="greeting"></p>
+      <p class="meta" id="countLine"></p>
+      <div class="notice deadline-notice hidden" id="deadlineNote"></div>
+      <div class="notice security-notice" id="securityNote"></div>
+      <p class="notice group-notice hidden" id="groupNotice"></p>
+      <p class="legend"><span class="req">*</span> Required. You can leave a ticket blank if you don't know who is attending yet, and come back later.</p>
+      <div id="tickets"></div>
+      <p class="give-note"><strong>Don’t Forget!</strong> The Governor-elect is encouraging Maine people to donate to <a href="https://ignite.stratuslive.com/uwsme/get-involved/donate/keep-me-warm-hp" target="_blank" rel="noopener">United Way’s Keep ME Warm Fund</a>, which provides emergency heating help to Maine families, and <a href="https://giving.gsfb.org/fundraiser/7752579" target="_blank" rel="noopener">Good Shepherd Food Bank</a>, which is working to keep Mainers fed as SNAP cuts take hold. She has committed to donating a portion of the ticket proceeds from the invite-only inaugural celebration evening event. Both the inaugural ceremony and the inaugural celebration will also feature representatives for both organizations, where attendees will be able to donate in-person.</p>
+      <p class="bottom-actions">
+        <button type="button" id="saveAll" disabled>Save all changes</button>
+        <button type="button" class="secondary" id="signOut">Sign out</button>
+      </p>
+      <div class="event-note hidden" id="eventNote"></div>
+    </section>
+
+    <section id="done" class="hidden">
+      <div class="done-check">✓</div>
+      <p class="done-title">Thank you! Your ticket information has been saved.</p>
+      <p class="sub" id="doneSub"></p>
+      <ul class="done-list" id="doneList"></ul>
+      <div class="notice done-todo hidden" id="doneTodo"></div>
+      <div class="notice tickets-notice"><strong>Your tickets:</strong> Tickets will be emailed to you as we get closer to January 6, 2027. You will not receive an email confirming the changes you made on this form, so this page is your confirmation.</div>
+      <p class="give-note"><strong>Don’t Forget!</strong> The Governor-elect is encouraging Maine people to donate to <a href="https://ignite.stratuslive.com/uwsme/get-involved/donate/keep-me-warm-hp" target="_blank" rel="noopener">United Way’s Keep ME Warm Fund</a>, which provides emergency heating help to Maine families, and <a href="https://giving.gsfb.org/fundraiser/7752579" target="_blank" rel="noopener">Good Shepherd Food Bank</a>, which is working to keep Mainers fed as SNAP cuts take hold. She has committed to donating a portion of the ticket proceeds from the invite-only inaugural celebration evening event. Both the inaugural ceremony and the inaugural celebration will also feature representatives for both organizations, where attendees will be able to donate in-person.</p>
+      <p class="bottom-actions">
+        <button type="button" id="doneBack">Review or edit my tickets</button>
+        <button type="button" class="secondary" id="doneSignOut">Sign out</button>
+      </p>
+    </section>
+
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-(function () {
-  // ---- Settings for this page ----
-  var EVENT = 'celebration';                         // 'ceremony' or 'celebration'
-  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwUgb8agrMB_1sDrQVgDWBmY1dkG0GTygEFbEWSBpKSux9HDympcCbFJRNMew-09yDh/exec';                   // the Apps Script /exec address
-  var FORM_URL = 'https://tickets.hannahpingreetransition.com/celebration/';                   // the guest-details page (for missing names)
-  var INFO = {"event": "Inaugural Celebration", "short": "Celebration", "when": "January 6, 2027 at 7:30 PM, Augusta Civic Center", "facts": [{"k": "Date", "v": "January 6, 2027"}, {"k": "Time", "v": "7:30 PM"}, {"k": "Location", "v": "Augusta Civic Center", "wide": true}]};                             // event details printed on every ticket
-  var SAFETY = 'For the safety and security of all attendees, bags, firearms, and signs are strictly prohibited.\n' +
-               'Event organizers reserve the right to refuse entry to any individual.\u00a0Thank you for your understanding and cooperation.';
+  // If anything on this page breaks, say so on screen instead of failing silently.
+  window.addEventListener('error', (e) => {
+    const s = document.getElementById('status');
+    if (s) { s.className = 'status error'; s.textContent = 'Something went wrong on this page (' + (e.message || 'unknown error') +
+      '). Please reload the page. If it keeps happening, reply to your ticket email for help.'; }
+  });
+  let creds = null;
+  let view = null;
+  const $ = (id) => document.getElementById(id);
 
-  var STAR = function (a, b) {
-    return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">' +
-      '<text x="4" y="16" font-size="10" fill="' + a + '">\u2605</text><text x="28" y="40" font-size="7" fill="' + b + '">\u2605</text></svg>') + '")';
+  /* The Apps Script web app this page talks to (Deploy > Manage deployments, ends in /exec). */
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwUgb8agrMB_1sDrQVgDWBmY1dkG0GTygEFbEWSBpKSux9HDympcCbFJRNMew-09yDh/exec';
+
+  /* Calls a function in the script. Sends no Google cookies, so it works the same whether or not
+     the visitor is signed into Google. Resolves with the function's result; rejects with an
+     Error carrying the script's message (same messages the old page showed). */
+  function api(fn, args) {
+    return fetch(API_URL, {
+      method: 'POST', credentials: 'omit', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // avoids a CORS pre-check
+      body: JSON.stringify({ fn: fn, args: args || [] })
+    }).then(r => { if (!r.ok) throw new Error('Something went wrong. Please try again.'); return r.json(); })
+      .then(r => { if (!r || !r.ok) throw new Error((r && r.error) || 'Something went wrong. Please try again.'); return r.result; },
+            err => { throw (err instanceof Error && /went wrong/.test(err.message)) ? err
+                       : new Error('Couldn\'t reach the ticket system. Please check your connection and try again.'); });
+  }
+
+  /* Values from the page address: ?k=KEY (personal link), or ?receipt=…&email=… */
+  function urlParam(name) {
+    const m = location.search.match(new RegExp('[?&;](?:amp;)?' + name + '=([^&#]*)', 'i'));
+    let v = '';
+    if (m) { try { v = decodeURIComponent(m[1].replace(/\+/g, '%2B')); } catch (e) { v = m[1]; } }
+    return v.trim().replace(/[.,;:)\]>'"]+$/, '');
+  }
+  $('keyInput').value = urlParam('k');
+  $('receiptInput').value = urlParam('receipt');
+  $('emailInput').value = urlParam('email');
+  function clearUrl() { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+
+  // How the fields are arranged on each ticket card (6-column grid; w = width).
+  // Any editable column not listed here is added at the end, full width.
+  const LAYOUT = [
+    ['Name', 6],
+    ['Phone', 6],
+    ['Home Address', 6],
+    ['City', 3], ['State', 1], ['ZIP', 2],
+    ['Special Requirements', 6],
+  ];
+  const AUTOCOMPLETE = {
+    'Name': 'name', 'Email Address': 'email', 'Phone': 'tel',
+    'Home Address': 'street-address', 'City': 'address-level2', 'State': 'address-level1', 'ZIP': 'postal-code',
   };
-  var INDIGO = { head: '#3B5491', stars: STAR('#4862A0', '#435C9A'), tint: '#DCEBFA', dash: '#A9B8D6', label: '#4A5E8F', noteInk: '#283C70', ink: '#3B5491' };
-  var NAVY   = { head: '#0B1A45', stars: STAR('#1A2C64', '#16275A'), tint: '#C9DDF2', dash: '#9DB4D1', label: '#3F5683', noteInk: '#1E3264', ink: '#0B1A45' };
-  var GOLD = { accent: '#FCB908', noteBg: '#FFF7DE', line: '#9A6B00', premium: 1 };
-  var PALETTES = {
-    'General Admission':      Object.assign({}, INDIGO, { accent: '#9AD3FA', noteBg: '#EEF5FD', line: '#1F6FB8' }),
-    'Special Admission':      Object.assign({}, INDIGO, GOLD),
-    'Main Event':             Object.assign({}, NAVY, { accent: '#5AA9E6', noteBg: '#F2F7FC', line: '#1F6FB8' }),
-    'Main Event + Reception': Object.assign({}, NAVY, GOLD),
-  };
+  const PLACEHOLDER = { 'Name': 'First and last name, as on their ID', 'Phone': 'e.g. (207) 555-1234', 'State': 'ME', 'ZIP': 'e.g. 04101', 'Home Address': 'Street address, apt/unit' };
 
-  var $ = function (id) { return document.getElementById(id); };
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-
-  // The key from the link, even if a mail app mangled it ("&amp;k=", trailing punctuation, …)
-  function readKey() {
-    var q = location.search || '';
-    var m = q.match(/(?:^|[?&;])(?:amp;)?k=([^&#]*)/i);
-    var k = m ? m[1] : '';
-    try { k = decodeURIComponent(k); } catch (e) {}
-    return k.trim().replace(/[.,;:)\]>'"]+$/, '');
+  function setStatus(msg, kind) {
+    const s = $('status');
+    s.textContent = msg || '';
+    s.className = 'status' + (kind ? ' ' + kind : '');
   }
 
-  function ticketHtml(t, ink) {
-    var p = PALETTES[t.admission] || PALETTES[EVENT === 'ceremony' ? 'General Admission' : 'Main Event'];
-    var vars = Object.keys(p).filter(function (k) { return k !== 'premium'; }).map(function (k) { return '--' + k + ':' + p[k]; }).join(';');
-    var facts = '<div class="fact wide"><span class="k">Guest</span><span class="v">' + esc(t.name) + '</span></div>' +
-      INFO.facts.map(function (f) {
-        return '<div class="fact' + (f.wide ? ' wide' : '') + '"><span class="k">' + esc(f.k) + '</span><span class="v">' + esc(f.v) + '</span></div>';
-      }).join('');
-    return '<div class="ticket' + (ink ? ' ink' : '') + (p.premium ? ' premium' : '') + '" style="' + esc(vars) + '" role="img" aria-label="' +
-        esc(INFO.event + ' ticket for ' + t.name + ', ' + t.admission + ', number ' + t.number) + '">' +
-      '<div class="head"><span class="stars">\u2605\u2605\u2605\u2605\u2605</span><h3>Hannah<br>Pingree</h3>' +
-        '<span class="year">Inauguration 2027</span><span class="tag">Our Maine. Our Future.</span></div>' +
-      '<span class="notch l"></span><span class="notch r"></span>' +
-      '<div class="tear"></div>' +
-      '<div class="body">' +
-        '<div style="display:flex;flex-direction:column;gap:8px"><span class="event">' + esc(INFO.event) + '</span>' +
-        '<span class="chip">Admit One \u00b7 ' + esc(t.admission) + '</span></div>' +
-        '<div class="facts">' + facts + '</div>' +
-        '<div class="foot"><div class="safety"><b>\u2605 Safety &amp; Security</b><p>' + esc(SAFETY).replace(/\n/g, '<br>') + '</p></div>' +
-        '<span class="num">Ticket No. ' + esc(t.number) + '</span></div>' +
-      '</div></div>';
+  function setBusy(on) {
+    document.querySelectorAll('button, input').forEach(el => { el.disabled = on; });
   }
 
-  function show(state) {
-    $('lead').textContent = state.lead || '';
-    if (state.hello) $('hello').textContent = state.hello;
-    if (state.html != null) $('grid').innerHTML = state.html;
+  // savedKeys: tickets this call saves. Unsaved typing in any OTHER ticket is kept after redrawing.
+  function call(fnName, args, okMsg, savedKeys, after) {
+    setBusy(true);
+    setStatus(fnName === 'login' ? 'One moment…' : 'Saving…');
+    const keep = unsavedEdits().filter(e => !(savedKeys || []).includes(e.key));
+    api(fnName, args)
+      .then(v => { setBusy(false); render(v); restoreEdits(keep); setStatus(okMsg || '', okMsg ? 'ok' : ''); if (after) after(); })
+      .catch(err => { setBusy(false); refresh(); setStatus((err && err.message) || String(err), 'error'); });
   }
 
-  function fileName(t) {
-    return ('Pingree Inauguration ' + INFO.short + ' ticket - ' + (t.name || t.number)).replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim() + '.pdf';
-  }
+  /* ---------- Tracking edits ---------- */
 
-  // Draws one ticket into a PDF page. A fresh, unscaled copy is drawn off-screen so the PDF is
-  // always full size, whatever the screen size.
-  function drawTicket(t, ink) {
-    var holder = document.createElement('div');
-    holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:400px;height:820px;--page:#FFFFFF';
-    holder.innerHTML = ticketHtml(t, ink);
-    var el = holder.firstChild;
-    el.style.boxShadow = 'none';
-    document.body.appendChild(holder);
-    return html2canvas(el, { scale: 2, backgroundColor: '#FFFFFF', useCORS: true, logging: false })
-      .then(function (canvas) { document.body.removeChild(holder); return canvas; },
-            function (err) { document.body.removeChild(holder); throw err; });
-  }
-
-  function makePdf(list) {
-    var jsPDF = window.jspdf.jsPDF;
-    var W = 300, H = 615;   // points: 400 x 820 px at 0.75
-    var pdf = new jsPDF({ unit: 'pt', format: [W, H], orientation: 'portrait' });
-    var chain = Promise.resolve();
-    list.forEach(function (t, i) {
-      chain = chain.then(function () { return drawTicket(t); }).then(function (canvas) {
-        if (i) pdf.addPage([W, H], 'portrait');
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, W, H);
-      });
+  const editors = [];   // one per ticket: { row, inputs, card, state }
+  const orig = (ed, i) => ed.row.fields[i.dataset.col] || '';
+  const isDirty = (ed) => ed.inputs.some(i => i.value !== orig(ed, i));
+  const fieldsOf = (ed) => { const f = {}; ed.inputs.forEach(i => { f[i.dataset.col] = i.value; }); return f; };
+  function unsavedEdits() { return editors.filter(isDirty).map(ed => ({ key: ed.row.key, fields: fieldsOf(ed) })); }
+  function restoreEdits(list) {
+    list.forEach(e => {
+      const ed = editors.find(x => x.row.key === e.key);
+      if (ed) ed.inputs.forEach(i => { if (i.dataset.col in e.fields) i.value = e.fields[i.dataset.col]; });
     });
-    return chain.then(function () { return pdf; });
+    refresh();
+  }
+  // Group rule: at least one ticket needs phone + full address. State is assumed (ME) if blank.
+  function hasGroupContact(fields) {
+    return (view.groupRequired || []).every(h => String(fields[h] || '').trim() !== '') &&
+      !Object.keys(view.fieldTypes || {}).some(h => view.fieldTypes[h] === 'street' && PO_BOX.test(String(fields[h] || '')));
+  }
+  function groupOk(useInputs) {
+    if (!view.groupRequired || !view.groupRequired.length || !view.rows.length) return true;
+    return useInputs ? editors.some(ed => hasGroupContact(fieldsOf(ed)))
+                     : view.rows.some(r => hasGroupContact(r.fields));
   }
 
-  // US Letter (8.5 x 11 in), two tickets side by side per page, each with a dotted cut line.
-  function makeLetterPdf(list) {
-    var jsPDF = window.jspdf.jsPDF;
-    var PW = 612, PH = 792;                    // points
-    var w = 252, h = w * 820 / 400, gap = 36;  // each ticket 3.5 x 7.2 in
-    var x0 = (PW - (2 * w + gap)) / 2, y0 = (PH - h) / 2 - 10;
-    var pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'portrait' });
-    var chain = Promise.resolve();
-    list.forEach(function (t, i) {
-      chain = chain.then(function () { return drawTicket(t, true); }).then(function (canvas) {
-        var slot = i % 2;
-        if (i && !slot) pdf.addPage('letter', 'portrait');
-        var x = x0 + slot * (w + gap);
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', x, y0, w, h);
-        pdf.setLineDashPattern([3, 3], 0);
-        pdf.setDrawColor(150);
-        pdf.setLineWidth(0.6);
-        pdf.rect(x - 8, y0 - 8, w + 16, h + 16);
-        if (!slot) {
-          pdf.setFont('helvetica', 'normal');
-          pdf.setFontSize(9);
-          pdf.setTextColor(90);
-          pdf.text('Cut along the dotted lines. Each guest brings their own ticket and a government-issued photo ID.',
-            PW / 2, y0 + h + 34, { align: 'center' });
-        }
-      });
+  // Required fields for one ticket: the usual ones, plus the Ticket 1 extras on the first ticket.
+  function requiredFor(ed) { return (view.required || []).concat(ed && ed.first ? (view.firstRequired || []) : []); }
+  function isComplete(fields, ed) { return requiredFor(ed).every(h => String(fields[h] || '').trim() !== ''); }
+  function isBlank(fields) { return view.editable.every(h => String(fields[h] || '').trim() === ''); }
+
+  // Status of a ticket as saved: [text, css class]
+  function savedStatus(ed) {
+    const saved = ed.row.fields;
+    const groupTicket = ed.row.mine || ed === editors[0];
+    return isBlank(saved) ? ['Not filled in yet', '']
+      : !isComplete(saved, ed) ? ['Incomplete', '']
+      : (groupTicket && !groupOk(false) && !hasGroupContact(saved)) ? ['Needs phone & address', 'warn']
+      : ['✓ Complete', 'done'];
+  }
+
+  function refresh() {
+    if (!view) return;        // not signed in yet (e.g. a sign-in just failed)
+    editors.forEach(ed => {
+      ed.inputs.forEach(i => i.classList.toggle('changed', i.value !== orig(ed, i)));
+      const st = savedStatus(ed);
+      ed.state.textContent = isDirty(ed) ? 'Unsaved changes' : st[0];
+      ed.state.className = 'ticket-state ' + (isDirty(ed) ? '' : st[1]);
     });
-    return chain.then(function () { return pdf; });
+    const gn = $('groupNotice');
+    const ok = groupOk(false);
+    gn.textContent = ok ? '' : (view.groupMessage || '');
+    gn.classList.toggle('hidden', ok);
+    const n = editors.filter(isDirty).length;
+    $('saveAll').disabled = !n;
+    $('saveAll').textContent = n ? 'Save all changes (' + n + ')' : 'Save all changes';
   }
 
-  function busy(btn, on, label) {
-    btn.disabled = on;
-    if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || 'Preparing…'; }
-    else if (btn.dataset.label) btn.textContent = btn.dataset.label;
+  /* ---------- Checks before saving (the server checks again) ---------- */
+
+  const PO_BOX = /\b(p\s*\.?\s*o\s*\.?\s*(box|bx|b)\b|post\s*office\s*box|pobox|pob\b)/i;
+  const PO_MSG = 'P.O. boxes cannot be accepted. Please enter a home street address.';
+  function problemFor(type, v) {
+    v = v.trim();
+    if (!v) return '';
+    if (type === 'fullname' && v.split(/\s+/).filter(w => /[A-Za-zÀ-ÿ]/.test(w)).length < 2) return 'Enter the legal first and last name, as on their ID.';
+    if (type === 'street' && view.rejectPoBoxes && PO_BOX.test(v)) return PO_MSG;
+    if (type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Enter a valid email address.';
+    if (type === 'phone') { let d = v.replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); if (d.length !== 10) return 'Enter a 10-digit phone number.'; }
+    if (type === 'state' && !/^[A-Za-z]{2}$/.test(v)) return 'Use 2 letters, e.g. ME.';
+    if (type === 'zip') { const d = v.replace(/\D/g, ''); if (d.length !== 5 && d.length !== 9) return 'Enter a 5-digit ZIP.'; }
+    return '';
   }
 
-  function download(list, name, btn, maker) {
-    busy(btn, true);
-    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve())
-      .then(function () { return (maker || makePdf)(list); })
-      .then(function (pdf) { pdf.save(name); })
-      .catch(function () { alert('Sorry, the download didn\u2019t work. Please try again, or take a screenshot of your ticket.'); })
-      .then(function () { busy(btn, false); });
+  function clearErrors(ed) {
+    ed.card.classList.remove('has-error');
+    ed.inputs.forEach(i => { i.classList.remove('invalid'); const e = i.parentNode.querySelector('.err'); if (e) e.remove(); });
   }
-
-  function render(res) {
-    var first = res.first ? ', ' + res.first : '';
-    if (res.held) {
-      show({ hello: 'Hello' + first, lead: '', html: '<div class="msg">Your tickets aren\u2019t ready yet. We\u2019ll email you as soon as they are.' +
-        ' Questions? Email <a href="mailto:julie.haas@hannahpingreetransition.com">julie.haas@hannahpingreetransition.com</a>.</div>' });
-      return;
+  function markError(ed, input, msg) {
+    ed.card.classList.add('has-error');
+    input.classList.add('invalid');
+    if (!input.parentNode.querySelector('.err')) {
+      const e = document.createElement('div'); e.className = 'err'; e.textContent = msg; input.parentNode.appendChild(e);
     }
-    var list = res.tickets || [];
-    if (!list.length) {
-      show({ hello: 'Hello' + first, lead: '', html: '<div class="msg">We couldn\u2019t find any tickets for this link. ' +
-        'Please email <a href="mailto:julie.haas@hannahpingreetransition.com">julie.haas@hannahpingreetransition.com</a> and we\u2019ll help.</div>' });
-      return;
-    }
-    var ready = list.filter(function (t) { return t.ready; });
-    var missing = list.length - ready.length;
-    var key = readKey();
-    show({
-      hello: 'Your tickets' + first,
-      lead: INFO.event + ' \u00b7 ' + INFO.when + '. ' +
-        (ready.length === 1 ? 'Here is your ticket.' : 'Here are your ' + ready.length + ' tickets.') +
-        (missing ? ' ' + missing + ' ticket' + (missing > 1 ? 's still need' : ' still needs') + ' a guest name.' : ''),
-      html: list.map(function (t, i) {
-        if (!t.ready) {
-          return '<div class="slot"><div class="todo"><h2>Guest name needed</h2>' +
-            '<p>Ticket ' + (i + 1) + ' (' + esc(t.admission) + ') doesn\u2019t have a guest yet. Add the guest\u2019s details, then come back to this page for the ticket.</p>' +
-            '<a class="btn" href="' + esc(FORM_URL + '?k=' + encodeURIComponent(key)) + '">Add guest details</a></div></div>';
-        }
-        return '<div class="slot"><div class="fit">' + ticketHtml(t) + '</div>' +
-          '<button class="btn light" type="button" data-i="' + i + '">Download this ticket (PDF)</button></div>';
-      }).join(''),
+  }
+
+  // Returns true if every changed ticket is ready to save; otherwise marks the problems.
+  function checkTickets(list) {
+    let firstBad = null, badCount = 0;
+    list.forEach(ed => {
+      clearErrors(ed);
+      const f = fieldsOf(ed);
+      if (isBlank(f)) return;                 // clearing a ticket is allowed
+      let bad = false;
+      ed.inputs.forEach(i => {
+        const col = i.dataset.col;
+        let msg = '';
+        if (requiredFor(ed).includes(col) && !i.value.trim()) msg = 'Required';
+        else msg = problemFor((view.fieldTypes || {})[col], i.value);
+        if (msg) { markError(ed, i, msg); bad = true; if (!firstBad) firstBad = i; }
+      });
+      if (bad) badCount++;
     });
-    $('note').hidden = false;
-    if (ready.length) {
-      $('actions').hidden = false;
-      $('letter').onclick = function () {
-        download(ready, fileName({ name: (res.first || 'All') + ' - printable letter' }), $('letter'), makeLetterPdf);
+    if (!firstBad && !groupOk(true)) {
+      // Point at the missing phone/address fields on Ticket 1 (the purchaser's ticket)
+      const ed = editors.find(x => x.row.mine) || editors[0];
+      if (ed) {
+        ed.inputs.forEach(i => {
+          if ((view.groupRequired || []).includes(i.dataset.col) && !i.value.trim()) {
+            markError(ed, i, 'Needed for at least one person');
+            if (!firstBad) firstBad = i;
+          }
+        });
+      }
+      if (firstBad) {
+        firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstBad.focus({ preventScroll: true });
+      }
+      setStatus(view.groupMessage, 'error');
+      return false;
+    }
+    if (firstBad) {
+      firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      firstBad.focus({ preventScroll: true });
+      setStatus(badCount === 1 ? 'One ticket needs a few more details — see the fields marked in red.'
+                               : badCount + ' tickets need more details — see the fields marked in red.', 'error');
+      return false;
+    }
+    return true;
+  }
+
+  /* ---------- Drawing ---------- */
+
+  function field(ed, col, width) {
+    const wrap = document.createElement('div');
+    wrap.className = 'field w' + width;
+    const id = 'f_' + ed.row.key + '_' + col.replace(/\W/g, '');
+    const lab = document.createElement('label');
+    lab.htmlFor = id;
+    lab.textContent = (view.labels || {})[col] || col;
+    if (requiredFor(ed).includes(col)) {
+      const s = document.createElement('span'); s.className = 'req'; s.textContent = ' *'; lab.appendChild(s);
+    } else if ((view.groupRequired || []).includes(col)) {
+      const s = document.createElement('span'); s.className = 'req-group'; s.textContent = ' †';
+      s.title = 'Required for at least one person in your group'; lab.appendChild(s);
+    }
+    const inp = document.createElement('input');
+    const type = (view.fieldTypes || {})[col];
+    inp.type = type === 'email' ? 'email' : type === 'phone' ? 'tel' : 'text';
+    if (type === 'zip') inp.inputMode = 'numeric';
+    if (type === 'state') { inp.maxLength = 2; inp.classList.add('state'); }
+    inp.id = id;
+    inp.value = ed.row.fields[col] || '';
+    inp.dataset.col = col;
+    inp.autocomplete = AUTOCOMPLETE[col] || 'off';
+    if (PLACEHOLDER[col]) inp.placeholder = PLACEHOLDER[col];
+    inp.addEventListener('input', () => {
+      inp.classList.remove('invalid');
+      const e = wrap.querySelector('.err'); if (e) e.remove();
+      if (!ed.inputs.some(i => i.classList.contains('invalid'))) ed.card.classList.remove('has-error');
+      refresh();
+    });
+    ed.inputs.push(inp);
+    wrap.appendChild(lab);
+    wrap.appendChild(inp);
+    return wrap;
+  }
+
+  /* "Use same address as Ticket 1": copies street, city, state and ZIP from the first ticket. */
+  const ADDRESS_COLS = ['Home Address', 'City', 'State', 'ZIP'];
+  function copyAddressRow(ed) {
+    const wrap = document.createElement('div');
+    wrap.className = 'copyrow';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'secondary small';
+    btn.textContent = 'Use same address as Ticket 1';
+    const note = document.createElement('span');
+    note.className = 'copynote';
+    note.setAttribute('role', 'status');
+    btn.addEventListener('click', () => {
+      const src = editors[0];
+      const get = (ed2, col) => ed2.inputs.find(i => i.dataset.col === col);
+      const from = {};
+      ADDRESS_COLS.forEach(col => { const i = get(src, col); from[col] = i ? i.value.trim() : ''; });
+      if (!from['Home Address'] && !from['City'] && !from['ZIP']) {
+        note.className = 'copynote err-note';
+        note.textContent = 'Fill in the address on Ticket 1 first.';
+        return;
+      }
+      ADDRESS_COLS.forEach(col => {
+        const i = get(ed, col);
+        if (!i) return;
+        i.value = from[col];
+        i.classList.remove('invalid');
+        const e = i.parentNode.querySelector('.err'); if (e) e.remove();
+      });
+      if (!ed.inputs.some(i => i.classList.contains('invalid'))) ed.card.classList.remove('has-error');
+      note.className = 'copynote ok-note';
+      note.textContent = 'Copied. You can still change it.';
+      refresh();
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(note);
+    return wrap;
+  }
+
+  const admLabel = (adm) => /vip/i.test(adm) ? 'Main Event + Reception' : adm;
+
+  function ticketCard(row, n) {
+    const card = document.createElement('div');
+    card.className = 'ticket';
+    const head = document.createElement('div');
+    head.className = 'ticket-head';
+    const h = document.createElement('h3');
+    h.textContent = 'Ticket ' + n;
+    head.appendChild(h);
+    const adm = row.fields['Admission'];
+    if (adm) {
+      const b = document.createElement('span');
+      b.className = 'badge' + (/vip/i.test(adm) ? ' vip' : '');
+      b.textContent = admLabel(adm);
+      head.appendChild(b);
+    }
+    const state = document.createElement('span');
+    head.appendChild(state);
+    card.appendChild(head);
+
+    if (row.mine) {
+      const mine = document.createElement('span');
+      mine.className = 'badge mine';
+      mine.textContent = 'Your ticket';
+      head.insertBefore(mine, state);
+    }
+
+    const ed = { row: row, inputs: [], card: card, state: state, first: n === 1 };
+
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    const placed = new Set();
+    LAYOUT.forEach(([col, w]) => {
+      if (col === 'Home Address' && n > 1 && view.editable.includes(col)) grid.appendChild(copyAddressRow(ed));
+      if (view.editable.includes(col)) { grid.appendChild(field(ed, col, w)); placed.add(col); }
+    });
+    view.editable.forEach(col => { if (!placed.has(col)) grid.appendChild(field(ed, col, 6)); });
+    card.appendChild(grid);
+    editors.push(ed);
+    return card;
+  }
+
+  function render(v) {
+    view = v;
+    editors.length = 0;
+    $('login').classList.add('hidden');
+    $('done').classList.add('hidden');
+    $('list').classList.remove('hidden');
+
+    const editableCount = v.rows.length;
+    $('greeting').textContent = (v.person ? 'Hi ' + v.person + '. ' : '') + (editableCount
+      ? 'Please verify or complete the details for each person attending, then click Save all changes at the bottom.'
+      : 'Here is your ticket. There are no details to fill in.');
+    const n = v.rows.length;
+    const types = v.ticketTypes || [];
+    const line = $('countLine');
+    line.replaceChildren();
+    if (types.length) {
+      line.appendChild(document.createTextNode(types.length === 1 ? 'Ticket type: ' : 'Ticket types: '));
+      types.forEach((t, i) => {
+        if (i) line.appendChild(document.createTextNode(', '));
+        const b = document.createElement('strong');
+        b.textContent = t.type;
+        line.appendChild(b);
+        if (types.length > 1) line.appendChild(document.createTextNode(' (' + t.count + ')'));
+      });
+      line.appendChild(document.createTextNode(' · ' + n + (n === 1 ? ' ticket' : ' tickets')));
+    } else {
+      line.textContent = n + (n === 1 ? ' ticket' : ' tickets');
+    }
+
+    const box = $('tickets');
+    box.replaceChildren();
+    if (!n) {
+      const p = document.createElement('p');
+      p.className = 'empty-note';
+      p.textContent = 'No tickets found for this email yet. If you just purchased, please check back later.';
+      box.appendChild(p);
+    }
+    v.rows.forEach((row, i) => box.appendChild(ticketCard(row, i + 1)));
+    editors.forEach(ed => ed.inputs.forEach(i => {
+      if (v.rejectPoBoxes && (view.fieldTypes || {})[i.dataset.col] === 'street' && PO_BOX.test(i.value)) markError(ed, i, PO_MSG);
+    }));
+    document.querySelector('.legend').classList.toggle('hidden', !editableCount);
+    // Deadline, highlighted at the top
+    const dn = $('deadlineNote');
+    dn.replaceChildren();
+    if (v.deadline) {
+      const b = document.createElement('strong');
+      b.textContent = 'Deadline: ';
+      dn.appendChild(b);
+      dn.appendChild(document.createTextNode('Please complete your ticket information by ' + v.deadline + '.'));
+    }
+    dn.classList.toggle('hidden', !editableCount || !v.deadline);
+
+    // Reminder at the bottom: these tickets are for the evening Celebration, not the Swearing-In
+    const en = $('eventNote');
+    en.replaceChildren();
+    if (v.swearingInUrl) {
+      const add = (text, bold) => {
+        const n = bold ? document.createElement('strong') : document.createTextNode(text);
+        if (bold) n.textContent = text;
+        en.appendChild(n);
       };
+      add('Please note: ', true);
+      add('these are tickets to the ');
+      add('Inaugural Celebration at 7:30pm', true);
+      add('. Tickets to the ');
+      add('Swearing-In Ceremony at 12pm', true);
+      add(' are free of charge but must be reserved in advance through ');
+      const a = document.createElement('a');
+      a.href = v.swearingInUrl;
+      a.target = '_blank';            // opens in a new tab, so unsaved guest details aren't lost
+      a.rel = 'noopener';
+      a.textContent = 'this form';
+      en.appendChild(a);
+      add('.');
     }
-    if (ready.length > 1) {
-      $('all').hidden = false;
-      $('all').onclick = function () { download(ready, fileName({ name: (res.first || 'All') + ' - all tickets' }), $('all')); };
+    en.classList.toggle('hidden', !v.swearingInUrl);
+
+    // ID requirements box: bold intro, a short list, then the PO box note
+    const sn = $('securityNote');
+    sn.replaceChildren();
+    if (v.idIntro) {
+      const b = document.createElement('strong');
+      b.textContent = v.idIntro;
+      sn.appendChild(b);
+      const ul = document.createElement('ul');
+      ul.className = 'id-list';
+      (v.idItems || []).forEach(x => { const li = document.createElement('li'); li.textContent = x; ul.appendChild(li); });
+      sn.appendChild(ul);
     }
-    Array.prototype.forEach.call(document.querySelectorAll('button[data-i]'), function (b) {
-      b.onclick = function () { var t = list[+b.dataset.i]; download([t], fileName(t), b); };
-    });
+    if (v.securityNote) sn.appendChild(document.createTextNode(v.securityNote));
+    sn.classList.toggle('hidden', !editableCount || !(v.idIntro || v.securityNote));
+    $('saveAll').classList.toggle('hidden', !editableCount);
+    refresh();
   }
 
-  function load() {
-    var key = readKey();
-    if (!/^[a-f0-9]{24}$/i.test(key)) {
-      show({ hello: 'Your tickets', lead: '', html: '<div class="msg">This page needs the personal link from your email. ' +
-        'Please open the link in the email again, or email <a href="mailto:julie.haas@hannahpingreetransition.com">julie.haas@hannahpingreetransition.com</a>.</div>' });
+  /* ---------- Buttons ---------- */
+
+  $('saveAll').addEventListener('click', () => {
+    const changed = editors.filter(isDirty);
+    if (!changed.length) return;
+    if (!checkTickets(changed)) return;
+    const changes = changed.map(ed => ({ key: ed.row.key, fields: fieldsOf(ed) }));
+    call('saveRows', [creds, changes],
+      'Saved ' + changes.length + (changes.length === 1 ? ' ticket.' : ' tickets.'),
+      changes.map(c => c.key), showConfirmation);
+  });
+
+  /* ---------- Confirmation page after saving ---------- */
+
+  function showConfirmation() {
+    const list = $('doneList');
+    list.replaceChildren();
+    let left = 0;
+    editors.forEach((ed, i) => {
+      const f = ed.row.fields;
+      const st = savedStatus(ed);
+      const done = st[1] === 'done';
+      if (!done) left++;
+      const li = document.createElement('li');
+      const t = document.createElement('strong');
+      t.textContent = 'Ticket ' + (i + 1);
+      li.appendChild(t);
+      const adm = String(f['Admission'] || '').trim();
+      if (adm) {
+        const b = document.createElement('span');
+        b.className = 'badge' + (/vip/i.test(adm) ? ' vip' : '');
+        b.textContent = admLabel(adm);
+        li.appendChild(b);
+      }
+      const who = document.createElement('span');
+      const name = String(f['Name'] || '').trim();
+      who.className = 'who' + (name ? '' : ' empty');
+      who.textContent = name || 'No name yet';
+      li.appendChild(who);
+      const s2 = document.createElement('span');
+      s2.className = 'st ' + (done ? 'done' : 'todo');
+      s2.textContent = st[0];
+      li.appendChild(s2);
+      list.appendChild(li);
+    });
+    const n = editors.length;
+    $('doneSub').textContent = 'Here is a summary of your ' + (n === 1 ? 'ticket' : n + ' tickets') + '.';
+    const todo = $('doneTodo');
+    todo.replaceChildren();
+    if (left) {
+      const b = document.createElement('strong');
+      b.textContent = left + (left === 1 ? ' ticket still needs' : ' tickets still need') + ' information. ';
+      todo.appendChild(b);
+      todo.appendChild(document.createTextNode('You can come back with this same link to finish' +
+        (view && view.deadline ? ' by ' + view.deadline : '') + '.'));
+    }
+    todo.classList.toggle('hidden', !left);
+    setStatus('');
+    $('list').classList.add('hidden');
+    $('done').classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }
+  $('doneBack').addEventListener('click', () => {
+    $('done').classList.add('hidden');
+    $('list').classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+  $('doneSignOut').addEventListener('click', () => { $('signOut').click(); });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (unsavedEdits().length) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  $('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const receipt = $('receiptInput').value.trim();
+    const email = $('emailInput').value.trim();
+    if (!email) { setStatus('Please enter the email address you used to buy tickets.', 'error'); $('emailInput').focus(); return; }
+    if (!receipt) {
+      setStatus('Please enter your order number. If you can’t find it, use “Email me a link” below.', 'error');
+      openForgot();
       return;
     }
-    var body = EVENT === 'ceremony' ? { action: 'tickets', key: key } : { fn: 'tickets', args: [{ key: key }] };
-    fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body), redirect: 'follow' })
-      .then(function (r) { return r.json(); })
-      .then(function (out) {
-        var res = EVENT === 'ceremony' ? out : (out.ok ? Object.assign({ ok: true }, out.result) : out);
-        if (!res.ok) throw new Error(res.error || 'error');
-        render(res);
-      })
-      .catch(function (err) {
-        var notFound = /not found|isn.t valid/i.test(String(err && err.message));
-        show({ hello: 'Your tickets', lead: '', html: '<div class="msg">' + (notFound
-          ? 'This link isn\u2019t working. Please email <a href="mailto:julie.haas@hannahpingreetransition.com">julie.haas@hannahpingreetransition.com</a> and we\u2019ll send you a new one.'
-          : 'We couldn\u2019t load your tickets just now. Please reload the page in a minute.') + '</div>' });
+    creds = { receipt: receipt, email: email };
+    call('login', [creds], '');
+  });
+
+  /* ---------- Personal link: sign in automatically ---------- */
+
+  (function autoSignIn() {
+    const key = $('keyInput').value.trim();
+    if (!key) return;
+    $('login').classList.add('hidden');
+    $('signingIn').classList.remove('hidden');
+    creds = { key: key };
+    api('login', [creds])
+      .then(v => { $('signingIn').classList.add('hidden'); render(v); setStatus(''); })
+      .catch(err => {
+        creds = null;
+        $('keyInput').value = '';
+        clearUrl();
+        $('signingIn').classList.add('hidden');
+        $('login').classList.remove('hidden');
+        setStatus((err && err.message) || String(err), 'error');
       });
+  })();
+
+  /* ---------- "Email me my link" ---------- */
+
+  function openForgot() {
+    $('forgotForm').classList.remove('hidden');
+    if (!$('forgotEmail').value) $('forgotEmail').value = $('emailInput').value.trim();
+    $('forgotEmail').focus();
   }
-  load();
-})();
+  $('forgotToggle').addEventListener('click', openForgot);
+
+  $('forgotForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = $('forgotEmail').value.trim();
+    if (!email) { setStatus('Please enter the email address you used to buy tickets.', 'error'); return; }
+    setBusy(true);
+    setStatus('Sending…');
+    api('sendMyLink', [email])
+      .then(msg => { setBusy(false); setStatus(msg, 'ok'); })
+      .catch(err => { setBusy(false); setStatus((err && err.message) || String(err), 'error'); });
+  });
+
+  $('signOut').addEventListener('click', () => {
+    if (unsavedEdits().length && !confirm('You have unsaved changes. Sign out anyway?')) return;
+    creds = null;
+    view = null;
+    editors.length = 0;
+    $('receiptInput').value = '';
+    $('emailInput').value = '';
+    $('keyInput').value = '';
+    clearUrl();
+    $('list').classList.add('hidden');
+    $('done').classList.add('hidden');
+    $('login').classList.remove('hidden');
+    setStatus('');
+  });
 </script>
 </body>
 </html>
