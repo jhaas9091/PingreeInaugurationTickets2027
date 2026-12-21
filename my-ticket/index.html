@@ -40,6 +40,9 @@
   .todo { width: 400px; min-height: 300px; border: 2px dashed #9DB4D1; border-radius: 20px; background: #fff; display: flex;
           flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px; text-align: center; }
   .todo h2 { font-weight: 800; font-size: 20px; margin: 0; color: #061741; }
+  .todo .invalid { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #B42318;
+                   border: 2px solid #B42318; border-radius: 4px; padding: 4px 10px; }
+  .todo { border-color: #E4A9A3; }
   .todo p { margin: 0; font-size: 15px; line-height: 1.5; color: #5B6475; }
   @media (max-width: 440px) {
     .brand img { height: 96px; }
@@ -65,6 +68,11 @@
   .ticket .tear { height: 0; border-top: 2px dashed var(--dash); margin: 0 22px; }
   .ticket .body { flex: 1; padding: 24px 30px 28px; display: flex; flex-direction: column; gap: 16px; }
   .ticket .event { font-family: 'Libre Caslon Text', Georgia, serif; font-weight: 700; font-size: 24px; }
+  .ticket .admit { position: relative; }
+  .ticket .admit-text { display: flex; flex-direction: column; gap: 8px; }
+  /* Large gold star for the higher tiers (Special Admission, Main Event + Reception) */
+  .ticket .bigstar { position: absolute; right: -6px; top: 50%; margin-top: -25px; font-size: 46px; line-height: 50px;
+                     color: #0B1A45; }
   .ticket .chip { align-self: flex-start; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 14px;
                   letter-spacing: 2px; text-transform: uppercase; color: #0B1A45; background: var(--accent); padding: 5px 10px; border-radius: 4px; }
   .ticket .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
@@ -164,8 +172,9 @@
       '<span class="notch l"></span><span class="notch r"></span>' +
       '<div class="tear"></div>' +
       '<div class="body">' +
-        '<div style="display:flex;flex-direction:column;gap:8px"><span class="event">' + esc(INFO.event) + '</span>' +
+        '<div class="admit"><div class="admit-text"><span class="event">' + esc(INFO.event) + '</span>' +
         '<span class="chip">Admit One \u00b7 ' + esc(t.admission) + '</span></div>' +
+        (p.premium ? '<span class="bigstar" aria-hidden="true">\u2605</span>' : '') + '</div>' +
         '<div class="facts">' + facts + '</div>' +
         '<div class="foot"><div class="safety"><b>\u2605 Safety &amp; Security</b><p>' + esc(SAFETY).replace(/\n/g, '<br>') + '</p></div>' +
         '<span class="num">Ticket No. ' + esc(t.number) + '</span></div>' +
@@ -276,12 +285,13 @@
     var key = readKey();
     show({
       lead: (res.first ? 'Hi ' + res.first + '! ' : '') + INFO.when + '. ' +
-        (ready.length === 1 ? 'Here is your ticket.' : 'Here are your ' + ready.length + ' tickets.') +
-        (missing ? ' ' + missing + ' ticket' + (missing > 1 ? 's still need' : ' still needs') + ' a guest name.' : ''),
+        (ready.length === 0 ? 'None of your tickets have a guest name yet.' : ready.length === 1 ? 'Here is your ticket.' : 'Here are your ' + ready.length + ' tickets.') +
+        (missing && ready.length ? ' ' + missing + ' ticket' + (missing > 1 ? 's are' : ' is') + ' not valid until a guest name is added.' : missing ? ' Tickets aren\u2019t valid for entry until a guest name is added.' : ''),
       html: list.map(function (t, i) {
         if (!t.ready) {
-          return '<div class="slot"><div class="todo"><h2>Guest name needed</h2>' +
-            '<p>Ticket ' + (i + 1) + ' (' + esc(t.admission) + ') doesn\u2019t have a guest yet. Add the guest\u2019s details, then come back to this page for the ticket.</p>' +
+          return '<div class="slot"><div class="todo"><span class="invalid">Invalid \u00b7 No guest name</span>' +
+            '<h2>Ticket ' + (i + 1) + ' is not valid for entry</h2>' +
+            '<p>This ' + esc(t.admission) + ' ticket isn\u2019t valid until a guest name is added. Add the guest\u2019s details, then come back to this page to download the ticket.</p>' +
             '<a class="btn" href="' + esc(FORM_URL + '?k=' + encodeURIComponent(key)) + '">Add guest details</a></div></div>';
         }
         return '<div class="slot"><div class="fit">' + ticketHtml(t) + '</div>' +
