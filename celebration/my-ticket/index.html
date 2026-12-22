@@ -66,27 +66,35 @@
   .ticket .notch { position: absolute; top: 305px; width: 30px; height: 30px; border-radius: 50%; background: var(--page, #F5F6FA); }
   .ticket .notch.l { left: -15px; } .ticket .notch.r { right: -15px; }
   .ticket .tear { height: 0; border-top: 2px dashed var(--dash); margin: 0 22px; }
-  .ticket .body { flex: 1; padding: 24px 30px 28px; display: flex; flex-direction: column; gap: 16px; }
-  .ticket .event { font-family: 'Libre Caslon Text', Georgia, serif; font-weight: 700; font-size: 24px; }
+  .ticket .body { flex: 1; padding: 22px 46px 22px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .ticket .event { font-family: 'Libre Caslon Text', Georgia, serif; font-weight: 700; font-size: 21px; }
   .ticket .admit { position: relative; }
   .ticket .admit-text { display: flex; flex-direction: column; gap: 8px; }
   /* Large gold star for the higher tiers (Special Admission, Main Event + Reception) */
-  .ticket .bigstar { position: absolute; right: -6px; top: 50%; margin-top: -25px; font-size: 46px; line-height: 50px;
-                     color: #0B1A45; }
+  .ticket .bigstar { position: absolute; top: 12px; right: 18px; font-size: 64px; line-height: 1; color: var(--accent); }
+  .ticket.ink .bigstar { top: 8px; right: 12px; color: var(--line); }
   .ticket .chip { align-self: flex-start; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 14px;
                   letter-spacing: 2px; text-transform: uppercase; color: #0B1A45; background: var(--accent); padding: 5px 10px; border-radius: 4px; }
-  .ticket .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .ticket .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
   .ticket .fact { display: flex; flex-direction: column; gap: 3px; }
   .ticket .fact.wide { grid-column: span 2; }
   .ticket .k { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--label); }
   .ticket .v { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
   .ticket .foot { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; }
-  .ticket .safety { width: 100%; background: var(--noteBg); border-top: 3px solid var(--accent); border-radius: 6px; padding: 14px 16px;
+  .ticket .safety { width: 100%; background: var(--noteBg); border-top: 3px solid var(--accent); border-radius: 6px; padding: 11px 12px;
                     display: flex; flex-direction: column; gap: 6px; }
   .ticket .safety b { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 2px;
                       text-transform: uppercase; color: #0B1A45; }
-  .ticket .safety p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--noteInk); text-align: center; }
-  .ticket .num { font-size: 12px; letter-spacing: 1px; color: var(--label); }
+  .ticket .safety p { margin: 0; font-size: 12px; line-height: 1.4; color: var(--noteInk); text-align: center; }
+  /* Vertical note along the right edge of the white section (reads bottom to top) */
+  .ticket .side { position: absolute; top: 322px; bottom: 0; right: 0; width: 42px; pointer-events: none; }
+  .ticket .side span { position: absolute; left: 50%; top: 50%; width: 480px; transform: translate(-50%, -50%) rotate(-90deg);
+                       text-align: center; font-size: 11.5px; line-height: 15px; letter-spacing: .2px; color: var(--label); white-space: nowrap; }
+  .ticket .side b { font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .ticket .num { font-size: 12px; letter-spacing: 1px; color: var(--label); line-height: 1.35; }
+  .ticket .code { width: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .ticket .barcode { position: relative; display: block; height: 30px; flex: none; }
+  .ticket .barcode i { position: absolute; top: 0; bottom: 0; background: #0B1A45; }
 
   /* Ink-saving version for the letter-paper printout: color blocks become outlines. */
   .ticket.ink { box-shadow: none; border: 2px solid var(--head); }
@@ -111,7 +119,8 @@
     <p id="lead">Loading your tickets…</p>
     <div class="actions" id="actions" hidden>
       <button class="btn" id="all" type="button" hidden>Download all tickets (mobile-view)</button>
-      <button class="btn light" id="letter" type="button">Download printable version</button>
+      <button class="btn light" id="letter" type="button" hidden>Download printable version</button>
+      <a class="btn light" id="edit" href="#">Edit guest details</a>
     </div>
     <div class="info" id="note" hidden>Show your ticket on your phone or bring a printed copy.
       Questions? Email <a href="mailto:julie.haas@hannahpingreetransition.com">julie.haas@hannahpingreetransition.com</a>.</div>
@@ -145,6 +154,35 @@
     'Main Event + Reception': Object.assign({}, NAVY, GOLD),
   };
 
+  // ---- Code 128 barcode of the ticket number ----
+  // Code 128 (set B) as bar widths. Returns [{x, w}] in modules for the black bars, and the total width.
+  var C128 = ['212222','222122','222221','121223','121322','131222','122213','122312','132212','221213','221312','231212','112232','122132','122231','113222','123122','123221','223211','221132','221231','213212','223112','312131','311222','321122','321221','312212','322112','322211','212123','212321','232121','111323','131123','131321','112313','132113','132311','211313','231113','231311','112133','112331','132131','113123','113321','133121','313121','211331','231131','213113','213311','213131','311123','311321','331121','312113','312311','332111','314111','221411','431111','111224','111422','121124','121421','141122','141221','112214','112412','122114','122411','142112','142211','241211','221114','413111','241112','134111','111242','121142','121241','114212','124112','124211','411212','421112','421211','212141','214121','412121','111143','111341','131141','114113','114311','411113','411311','113141','114131','311141','411131','211412','211214','211232','2331112'];
+  function code128Bars(text) {
+    var codes = [104], sum = 104;
+    for (var i = 0; i < text.length; i++) {
+      var v = text.charCodeAt(i) - 32;
+      if (v < 0 || v > 94) v = 0;            // anything outside printable ASCII becomes a space
+      codes.push(v); sum += v * (i + 1);
+    }
+    codes.push(sum % 103); codes.push(106);
+    var bars = [], x = 0;
+    codes.forEach(function (c) {
+      var p = C128[c];
+      for (var j = 0; j < p.length; j++) {
+        var w = +p[j];
+        if (j % 2 === 0) bars.push({ x: x, w: w });
+        x += w;
+      }
+    });
+    return { bars: bars, width: x };
+  }
+  function barcodeHtml(text) {
+    var r = code128Bars(text), m = 1.1;   // module width in px
+    return '<span class="barcode" aria-hidden="true" style="width:' + (r.width * m).toFixed(1) + 'px">' +
+      r.bars.map(function (b) { return '<i style="left:' + (b.x * m).toFixed(1) + 'px;width:' + (b.w * m).toFixed(1) + 'px"></i>'; }).join('') +
+      '</span>';
+  }
+
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -167,17 +205,17 @@
       }).join('');
     return '<div class="ticket' + (ink ? ' ink' : '') + (p.premium ? ' premium' : '') + '" style="' + esc(vars) + '" role="img" aria-label="' +
         esc(INFO.event + ' ticket for ' + t.name + ', ' + t.admission + ', number ' + t.number) + '">' +
-      '<div class="head"><span class="stars">\u2605\u2605\u2605\u2605\u2605</span><h3>Hannah<br>Pingree</h3>' +
+      '<div class="head">' + (p.premium ? '<span class="bigstar" aria-hidden="true">\u2605</span>' : '') + '<span class="stars">\u2605\u2605\u2605\u2605\u2605</span><h3>Hannah<br>Pingree</h3>' +
         '<span class="year">Inauguration 2027</span><span class="tag">Our Maine. Our Future.</span></div>' +
       '<span class="notch l"></span><span class="notch r"></span>' +
+      '<div class="side"><span><b>This is an E-Ticket.</b><br>E-tickets can be presented directly from your phone or printed at home.</span></div>' +
       '<div class="tear"></div>' +
       '<div class="body">' +
         '<div class="admit"><div class="admit-text"><span class="event">' + esc(INFO.event) + '</span>' +
-        '<span class="chip">Admit One \u00b7 ' + esc(t.admission) + '</span></div>' +
-        (p.premium ? '<span class="bigstar" aria-hidden="true">\u2605</span>' : '') + '</div>' +
+        '<span class="chip">Admit One \u00b7 ' + esc(t.admission) + '</span></div></div>' +
         '<div class="facts">' + facts + '</div>' +
         '<div class="foot"><div class="safety"><b>\u2605 Safety &amp; Security</b><p>' + esc(SAFETY).replace(/\n/g, '<br>') + '</p></div>' +
-        '<span class="num">Ticket No. ' + esc(t.number) + '</span></div>' +
+        '<div class="code">' + barcodeHtml(t.number) + '<span class="num">Ticket No.<br>' + esc(t.number) + '</span></div></div>' +
       '</div></div>';
   }
 
@@ -280,6 +318,9 @@
         'Please email <a href="mailto:julie.haas@hannahpingreetransition.com">julie.haas@hannahpingreetransition.com</a> and we\u2019ll help.</div>' });
       return;
     }
+    list.forEach(function (t) {
+      if (/^\s*(guest name needed|tbd|tba|\[?guest name\]?)\s*$/i.test(t.name || '')) t.ready = false;
+    });
     var ready = list.filter(function (t) { return t.ready; });
     var missing = list.length - ready.length;
     var key = readKey();
@@ -299,8 +340,10 @@
       }).join(''),
     });
     $('note').hidden = false;
+    $('actions').hidden = false;
+    $('edit').href = FORM_URL + '?k=' + encodeURIComponent(key);
     if (ready.length) {
-      $('actions').hidden = false;
+      $('letter').hidden = false;
       $('letter').onclick = function () {
         download(ready, fileName({ name: (res.first || 'All') + ' - printable letter' }), $('letter'), makeLetterPdf);
       };
