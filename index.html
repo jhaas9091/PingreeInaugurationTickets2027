@@ -50,6 +50,9 @@
   .ticket-h strong { color: var(--navy); }
   .badge { font-size: 10px; font-weight: bold; letter-spacing: .4px; text-transform: uppercase;
            background: var(--ok-bg); color: var(--ok); padding: 2px 7px; border-radius: 10px; }
+  /* Gold "Admit One · Special Admission" badge, same colors as the Special Admission ticket */
+  .badge.special { background: #FCB908; color: #0B1A45; border-radius: 4px; letter-spacing: 1px; }
+  .badge.special::before { content: '\2605\00a0'; }
   .status { margin-left: auto; font-size: 12px; }
   .status.ok { color: var(--ok); } .status.need { color: var(--need); } .status.muted { color: var(--muted); }
   .grid { display: flex; flex-wrap: wrap; gap: 0 10px; }
@@ -220,6 +223,7 @@
         h += '<div class="ticket" id="t' + oi + '_' + i + '">' +
                '<div class="ticket-h"><strong>Ticket ' + (i + 1) + '</strong>' +
                  (oi === 0 && i === 0 ? '<span class="badge">Your ticket</span>' : '') +
+                 (/special/i.test(o.level || '') ? '<span class="badge special">Admit One · Special Admission</span>' : '') +
                  '<span class="status" id="s' + oi + '_' + i + '"></span></div><div class="grid">';
         FIELDS.forEach(function (F) {
           var id = fid(oi, i, F[0]);
