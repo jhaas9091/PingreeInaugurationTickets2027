@@ -31,6 +31,12 @@
   .info { margin-top: 18px; background: #EAF3FB; border-left: 4px solid #1574C7; border-radius: 4px; padding: 12px 16px;
           font-size: 14px; line-height: 1.5; color: #1F2733; }
   .info a { color: #1574C7; }
+  .info p { margin: 0; font-size: 14px; line-height: 1.5; color: #1F2733; }
+  .info p + p { margin-top: 6px; }
+  .panel .editnote { margin: 18px 0 0; font-size: 18px; line-height: 1.45; color: #061741; }
+  .panel .editnote a { color: #1574C7; }
+  .help { max-width: 670px; margin: 36px auto 0; text-align: center; font-size: 14px; line-height: 1.5; color: #5B6475; }
+  .help a { color: #1574C7; }
   .grid { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
   .slot { display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .fit { width: 400px; height: 820px; }
@@ -44,6 +50,35 @@
                    border: 2px solid #B42318; border-radius: 4px; padding: 4px 10px; }
   .todo { border-color: #E4A9A3; }
   .todo p { margin: 0; font-size: 15px; line-height: 1.5; color: #5B6475; }
+  .slot-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .flash { margin: 0; font-size: 15px; font-weight: 600; color: #1E7B45; }
+  .editor { width: 400px; background: #fff; border: 1px solid #C9D3E3; border-radius: 20px; padding: 22px 22px 24px;
+            box-shadow: 0 2px 10px rgba(11,26,69,.12); }
+  .ed-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 6px; }
+  .ed-head h2 { margin: 0; font-size: 20px; font-weight: 800; color: #061741; }
+  .ed-adm { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #061741;
+            background: #EAF3FB; border-radius: 4px; padding: 3px 8px; }
+  .ed-note { margin: 0 0 6px; font-size: 13px; line-height: 1.45; color: #5B6475; }
+  .ed-loading { margin: 0; font-size: 15px; color: #5B6475; }
+  .req { color: #B42318; }
+  .ed-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 10px; }
+  .ed-field { grid-column: span 6; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .ed-field.w3 { grid-column: span 3; } .ed-field.w2 { grid-column: span 2; } .ed-field.w1 { grid-column: span 1; }
+  .ed-field label { font-size: 13px; font-weight: 700; color: #1F2733; }
+  .ed-field input { width: 100%; padding: 9px 10px; font: 16px 'Inter', Arial, sans-serif; color: #1F2733; background: #fff;
+                    border: 1px solid #C9D0DB; border-radius: 6px; }
+  .ed-field input:focus { outline: 2px solid #1574C7; outline-offset: 0; border-color: #1574C7; }
+  .ed-field input.bad { border-color: #B42318; background: #FEF3F2; }
+  .ed-copy { grid-column: span 6; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .btn.small { min-height: 34px; padding: 5px 12px; font-size: 13px; border-width: 1px; }
+  .copynote { font-size: 13px; } .copynote.ok { color: #1E7B45; } .copynote.err { color: #B42318; }
+  .ed-msg { margin: 12px 0 0; min-height: 1.2em; font-size: 14px; line-height: 1.45; }
+  .ed-msg.err { color: #B42318; } .ed-msg.ok { color: #1E7B45; }
+  .ed-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  @media (max-width: 440px) {
+    .editor { width: 320px; padding: 18px 16px 20px; }
+    .ed-field.w3 { grid-column: span 6; } .ed-field.w1, .ed-field.w2 { grid-column: span 3; }
+  }
   @media (max-width: 440px) {
     .brand img { height: 96px; }
     .fit { width: 320px; height: 656px; }
@@ -120,12 +155,11 @@
     <div class="actions" id="actions" hidden>
       <button class="btn" id="all" type="button" hidden>Download all tickets (mobile-view)</button>
       <button class="btn light" id="letter" type="button" hidden>Download printable version</button>
-      <a class="btn light" id="edit" href="#">Edit guest details</a>
     </div>
-    <div class="info" id="note" hidden>Show your ticket on your phone or bring a printed copy.
-      Questions? Email <a href="mailto:julie.haas@hannahpingreetransition.com">julie.haas@hannahpingreetransition.com</a>.</div>
+    <p class="editnote" id="editnote" hidden></p>
   </section>
   <div class="grid" id="grid" aria-live="polite"></div>
+  <p class="help" id="help" hidden>Questions? Email <a href="mailto:julie.haas@hannahpingreetransition.com">julie.haas@hannahpingreetransition.com</a>.</p>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -135,7 +169,11 @@
   // ---- Settings for this page ----
   var EVENT = 'ceremony';                         // 'ceremony' or 'celebration'
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwuYI_8wIh5QPrsa8lasLn8xfw0UfvYGyP2hOpbFReZX4FTmh8C91RGLtWUi5uS6IgqQQ/exec';                   // the Apps Script /exec address
-  var FORM_URL = 'https://tickets.hannahpingreetransition.com/';                   // the guest-details page (for missing names)
+  var FORM_URL = 'https://tickets.hannahpingreetransition.com/';
+  // Last moment guests can change names (the script refuses changes after it, too).
+  // The script sends its own value, so it only needs changing there; these are the fallback.
+  var EDIT_UNTIL = '2027-01-05T23:59:59-05:00';
+  var EDIT_UNTIL_TEXT = 'Tuesday, January 5, 2027 at 11:59 PM';                   // the guest-details page (for missing names)
   var INFO = {"event": "Swearing-In Ceremony", "short": "Swearing-In", "when": "January 6, 2027 at 12:00 PM (doors 10:30 AM), Augusta Civic Center", "facts": [{"k": "Date", "v": "January 6, 2027", "wide": true}, {"k": "Ceremony", "v": "12:00 PM"}, {"k": "Doors open", "v": "10:30 AM"}, {"k": "Location", "v": "Augusta Civic Center", "wide": true}]};                             // event details printed on every ticket
   var SAFETY = 'For the safety and security of all attendees, bags, firearms, and signs are strictly prohibited.\n' +
                'Event organizers reserve the right to refuse entry to any individual.\u00a0Thank you for your understanding and cooperation.';
@@ -305,57 +343,354 @@
       .then(function () { busy(btn, false); });
   }
 
+  // ---------- Talking to the script ----------
+  function post(body) {
+    return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body), redirect: 'follow' })
+      .then(function (r) { return r.json(); });
+  }
+  var FAIL = 'Could not save. Please try again.';
+  function callCeremony(action, data) {
+    var b = { action: action };
+    for (var k in (data || {})) b[k] = data[k];
+    return post(b).then(function (r) {
+      if (!r || !r.ok) { var e = new Error((r && r.error) || FAIL); e.reply = r; throw e; }
+      return r;
+    });
+  }
+  function callCelebration(fn, args) {
+    return post({ fn: fn, args: args || [] }).then(function (r) {
+      if (!r || !r.ok) throw new Error((r && r.error) || FAIL);
+      return r.result;
+    });
+  }
+
+  // ---------- Page state ----------
+  var S = { res: null, list: [], key: '', editOpen: false, untilText: '', details: null, detailsP: null, flash: {} };
+  var PLACEHOLDER_NAME = /^\s*(guest name needed|tbd|tba|\[?guest name\]?)\s*$/i;
+  var HELP_LINK = '<a href="mailto:julie.haas@hannahpingreetransition.com">julie.haas@hannahpingreetransition.com</a>';
+  var tidy = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
+
+  // Guest fields. `role` says what a field is for (address copying, checks); `w` is its width out of 6.
+  var CER_FIELDS = [
+    { k: 'name',    label: 'Legal name (first and last)', req: true,  role: 'name',   w: 6 },
+    { k: 'phone',   label: 'Phone number',                req: true,  role: 'phone',  w: 6 },
+    { k: 'address', label: 'Home street address',         req: true,  role: 'street', w: 6 },
+    { k: 'city',    label: 'City',                        req: true,  role: 'city',   w: 3 },
+    { k: 'state',   label: 'State',                       req: false, role: 'state',  w: 1 },
+    { k: 'zip',     label: 'ZIP',                         req: true,  role: 'zip',    w: 2 },
+    { k: 'special', label: 'Special requirements',        req: false, role: '',       w: 6 },
+  ];
+  var CEL_LAYOUT = [['Name', 6], ['Phone', 6], ['Home Address', 6], ['City', 3], ['State', 1], ['ZIP', 2], ['Special Requirements', 6]];
+  var CEL_ROLE = { fullname: 'name', phone: 'phone', street: 'street', state: 'state', zip: 'zip', email: 'email' };
+  function celebrationFields(v) {
+    var ed = v.editable || [], used = {}, out = [];
+    var add = function (col, w) {
+      var type = (v.fieldTypes || {})[col];
+      out.push({ k: col, label: (v.labels || {})[col] || col, req: (v.required || []).indexOf(col) >= 0,
+                 role: CEL_ROLE[type] || (col === 'City' ? 'city' : col === 'Name' ? 'name' : ''), w: w });
+      used[col] = 1;
+    };
+    CEL_LAYOUT.forEach(function (p) { if (ed.indexOf(p[0]) >= 0) add(p[0], p[1]); });
+    ed.forEach(function (col) { if (!used[col]) add(col, 6); });
+    return out;
+  }
+
+  // Same checks as the guest forms (the script checks again when saving).
+  var PO_BOX = /\b(p\s*\.?\s*o\s*\.?\s*(box|bx|b)\b|post\s*office\s*box|pobox|pob\b)/i;
+  function problemFor(role, v) {
+    if (!v) return '';
+    var d;
+    switch (role) {
+      case 'name': return v.split(' ').filter(function (w) { return /[A-Za-z\u00C0-\u00FF]/.test(w); }).length < 2
+        ? 'Enter the legal first and last name, as on their ID.' : '';
+      case 'email': return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Enter a valid email address.';
+      case 'phone': d = v.replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1);
+        return d.length === 10 ? '' : 'Enter a 10-digit phone number, like (207) 555-1234.';
+      case 'street': return PO_BOX.test(v) ? 'P.O. boxes cannot be accepted. Enter a home street address.' : '';
+      case 'state': return /^[A-Za-z]{2}$/.test(v) ? '' : 'Use the 2-letter abbreviation, like ME.';
+      case 'zip': d = v.replace(/\D/g, ''); return d.length === 5 || d.length === 9 ? '' : 'Enter a 5-digit ZIP, like 04101.';
+    }
+    return '';
+  }
+
+  // ---------- Guest details (loaded the first time someone opens an editor) ----------
+  // details = { fields, tickets: [{ values, group, ref }] } with one entry per ticket, in page order.
+  function detailsFromOrders(out) {
+    var tickets = [];
+    (out.orders || []).forEach(function (o, oi) {
+      (o.tickets || []).forEach(function (t, ti) { tickets.push({ values: t, group: oi, ref: { oi: oi, ti: ti } }); });
+    });
+    return { fields: CER_FIELDS, orders: out.orders || [], tickets: tickets };
+  }
+  function detailsFromView(v) {
+    var byShort = {};
+    (v.rows || []).forEach(function (row) { byShort[String(row.key).replace(/-/g, '').slice(0, 8).toUpperCase()] = row; });
+    var tickets = S.list.map(function (t, i) {
+      var row = byShort[String(t.number || '').replace(/^C-/, '')] || (v.rows || [])[i];
+      return row ? { values: row.fields, group: 0, ref: { key: row.key } } : null;
+    });
+    return { fields: celebrationFields(v), tickets: tickets };
+  }
+  function loadDetails(force) {
+    if (S.details && !force) return Promise.resolve(S.details);
+    if (S.detailsP && !force) return S.detailsP;
+    S.detailsP = (EVENT === 'ceremony'
+      ? callCeremony('getOrders', { key: S.key }).then(detailsFromOrders)
+      : callCelebration('login', [{ key: S.key }]).then(detailsFromView))
+      .then(function (d) { S.details = d; S.detailsP = null; return d; },
+            function (e) { S.detailsP = null; throw e; });
+    return S.detailsP;
+  }
+  // After a save: the guest's name on the page comes from what the script stored.
+  function syncNames() {
+    var d = S.details;
+    S.list.forEach(function (t, i) {
+      var dt = d && d.tickets[i];
+      if (!dt) return;
+      var nameField = d.fields.filter(function (f) { return f.role === 'name'; })[0];
+      var name = tidy(nameField ? dt.values[nameField.k] : t.name);
+      t.name = name;
+      t.ready = !!name && !PLACEHOLDER_NAME.test(name);
+    });
+  }
+
+  // ---------- Drawing ----------
+  function leadText() {
+    var list = S.list, ready = list.filter(function (t) { return t.ready; }).length, missing = list.length - ready;
+    return (S.res.first ? 'Hi ' + S.res.first + '! ' : '') + INFO.when + '. ' +
+      (ready === 0 ? 'None of your tickets have a guest name yet.' : ready === 1 ? 'Here is your ticket.' : 'Here are your ' + ready + ' tickets.') +
+      (missing && ready ? ' ' + missing + ' ticket' + (missing > 1 ? 's are' : ' is') + ' not valid until a guest name is added.'
+        : missing ? ' Tickets aren\u2019t valid for entry until a guest name is added.' : '');
+  }
+  function slotHtml(i) {
+    var t = S.list[i];
+    var flash = S.flash[i] ? '<p class="flash" role="status">' + esc(S.flash[i]) + '</p>' : '';
+    if (!t.ready) {
+      return '<div class="todo"><span class="invalid">Invalid \u00b7 No guest name</span>' +
+        '<h2>Ticket ' + (i + 1) + ' is not valid for entry</h2>' +
+        (S.editOpen
+          ? '<p>This ' + esc(t.admission) + ' ticket isn\u2019t valid until a guest name is added. Add the guest\u2019s details by ' +
+            esc(S.untilText) + '.</p><button class="btn" type="button" data-act="edit" data-i="' + i + '">Add guest name</button>'
+          : '<p>This ' + esc(t.admission) + ' ticket has no guest name, and names can no longer be added online. Please email ' + HELP_LINK + '.</p>') +
+        '</div>' + flash;
+    }
+    return '<div class="fit">' + ticketHtml(t) + '</div>' + flash +
+      '<div class="slot-actions"><button class="btn light" type="button" data-act="download" data-i="' + i + '">Download this ticket (PDF)</button>' +
+      (S.editOpen ? '<button class="btn light" type="button" data-act="edit" data-i="' + i + '">Edit guest</button>' : '') + '</div>';
+  }
+  function drawSlot(i) {
+    var el = $('slot' + i);
+    if (el) el.innerHTML = slotHtml(i);
+  }
+  function updateTop() {
+    var ready = S.list.filter(function (t) { return t.ready; });
+    $('lead').textContent = leadText();
+    $('letter').hidden = !ready.length;
+    $('all').hidden = ready.length < 2;
+    $('actions').hidden = !ready.length;
+  }
+
+  // ---------- The guest editor (opens in place of the ticket) ----------
+  function editorHtml(i, d) {
+    var t = S.list[i], dt = d.tickets[i];
+    var vals = dt.values || {};
+    var firstOfGroup = -1;
+    d.tickets.some(function (x, j) { if (x && x.group === dt.group) { firstOfGroup = j; return true; } return false; });
+    var hasAddress = d.fields.some(function (f) { return f.role === 'street'; });
+    var h = '<form class="editor" id="ed' + i + '" data-i="' + i + '" novalidate>' +
+      '<div class="ed-head"><h2>Ticket ' + (i + 1) + '</h2><span class="ed-adm">' + esc(t.admission) + '</span></div>' +
+      '<p class="ed-note"><span class="req">*</span> Required. Addresses should match government IDs. P.O. boxes cannot be accepted.</p>' +
+      '<div class="ed-grid">';
+    d.fields.forEach(function (f) {
+      if (f.role === 'street' && hasAddress && firstOfGroup >= 0 && firstOfGroup !== i) {
+        h += '<div class="ed-copy"><button class="btn light small" type="button" data-act="copy" data-i="' + i + '" data-from="' + firstOfGroup + '">' +
+             'Use same address as Ticket ' + (firstOfGroup + 1) + '</button><span class="copynote" role="status"></span></div>';
+      }
+      var v = String(vals[f.k] == null ? '' : vals[f.k]);
+      if (f.role === 'name' && PLACEHOLDER_NAME.test(v)) v = '';
+      var id = 'ed' + i + '_' + f.k.replace(/\W/g, '');
+      h += '<div class="ed-field w' + f.w + '"><label for="' + id + '">' + esc(f.label) + (f.req ? ' <span class="req">*</span>' : '') + '</label>' +
+           '<input id="' + id + '" data-k="' + esc(f.k) + '" type="' + (f.role === 'phone' ? 'tel' : f.role === 'email' ? 'email' : 'text') + '"' +
+           (f.role === 'zip' ? ' inputmode="numeric"' : '') + (f.role === 'state' ? ' maxlength="2"' : ' maxlength="300"') +
+           ' autocomplete="off" value="' + esc(v) + '"></div>';
+    });
+    h += '</div><p class="ed-msg" role="status"></p>' +
+      '<div class="ed-actions"><button class="btn" type="submit">Save guest</button>' +
+      '<button class="btn light" type="button" data-act="cancel" data-i="' + i + '">Cancel</button></div></form>';
+    return h;
+  }
+  function openEditor(i) {
+    var el = $('slot' + i);
+    delete S.flash[i];
+    el.innerHTML = '<div class="editor"><p class="ed-loading">Loading guest details\u2026</p></div>';
+    loadDetails().then(function (d) {
+      if (!d.tickets[i] || d.tickets.length < S.list.length) throw new Error('Your tickets have changed since this page loaded. Please reload the page.');
+      el.innerHTML = editorHtml(i, d);
+      var first = el.querySelector('input');
+      if (first) first.focus({ preventScroll: true });
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).catch(function (e) {
+      el.innerHTML = '<div class="editor"><p class="ed-msg err">' + esc(e.message || 'We couldn\u2019t load the guest details. Please reload the page.') + '</p>' +
+        '<div class="ed-actions"><button class="btn light" type="button" data-act="cancel" data-i="' + i + '">Back to ticket</button></div></div>';
+    });
+  }
+  function editorInputs(form) { return Array.prototype.slice.call(form.querySelectorAll('input[data-k]')); }
+  function fieldOf(d, k) { return d.fields.filter(function (f) { return f.k === k; })[0]; }
+  function setMsg(form, text, ok) {
+    var m = form.querySelector('.ed-msg');
+    m.className = 'ed-msg' + (text ? (ok ? ' ok' : ' err') : '');
+    m.textContent = text || '';
+  }
+
+  function copyAddress(i, from) {
+    var form = $('ed' + i), d = S.details;
+    var src = d.tickets[from].values || {};
+    var srcForm = $('ed' + from);              // that ticket may be open with unsaved typing
+    var roles = ['street', 'city', 'state', 'zip'];
+    var got = {};
+    d.fields.forEach(function (f) {
+      if (roles.indexOf(f.role) < 0) return;
+      var live = srcForm && srcForm.querySelector('input[data-k="' + f.k + '"]');
+      got[f.k] = tidy(live ? live.value : src[f.k]);
+    });
+    var note = form.querySelector('.copynote');
+    if (!Object.keys(got).some(function (k) { return got[k] && fieldOf(d, k).role !== 'state'; })) {
+      note.className = 'copynote err'; note.textContent = 'Ticket ' + (from + 1) + ' has no address yet.';
+      return;
+    }
+    Object.keys(got).forEach(function (k) {
+      var inp = form.querySelector('input[data-k="' + k + '"]');
+      if (inp) { inp.value = got[k]; inp.classList.remove('bad'); }
+    });
+    note.className = 'copynote ok'; note.textContent = 'Copied. You can still change it.';
+  }
+
+  function saveEditor(form) {
+    var i = +form.dataset.i, d = S.details, dt = d.tickets[i];
+    var inputs = editorInputs(form), was = dt.values || {};
+    inputs.forEach(function (inp) { inp.classList.remove('bad'); });
+    var typed = {}, changed = [];
+    inputs.forEach(function (inp) {
+      var k = inp.dataset.k, v = tidy(inp.value), o = tidy(was[k]);
+      if (fieldOf(d, k).role === 'name' && PLACEHOLDER_NAME.test(o) && !v) v = o;   // left blank: keep the placeholder
+      typed[k] = v;
+      if (v !== o) changed.push(k);
+    });
+    if (!changed.length) { closeEditor(i); return; }
+    var bad = function (k, text) {
+      var inp = form.querySelector('input[data-k="' + k + '"]');
+      if (inp) { inp.classList.add('bad'); inp.focus(); }
+      setMsg(form, text);
+    };
+    var blank = d.fields.every(function (f) { return !typed[f.k] || (f.role === 'name' && PLACEHOLDER_NAME.test(typed[f.k])); });
+    if (!blank) {
+      var miss = d.fields.filter(function (f) { return f.req && !typed[f.k]; });
+      if (miss.length) {
+        miss.forEach(function (f) { var inp = form.querySelector('input[data-k="' + f.k + '"]'); if (inp) inp.classList.add('bad'); });
+        bad(miss[0].k, 'Still needed: ' + miss.map(function (f) { return f.label; }).join(', ') + '.');
+        return;
+      }
+      for (var c = 0; c < changed.length; c++) {
+        var p = problemFor(fieldOf(d, changed[c]).role, typed[changed[c]]);
+        if (p) { bad(changed[c], fieldOf(d, changed[c]).label + ': ' + p); return; }
+      }
+    }
+    // Untouched fields go back exactly as stored, so the script sees them as unchanged.
+    var send = {};
+    d.fields.forEach(function (f) { send[f.k] = changed.indexOf(f.k) >= 0 ? typed[f.k] : String(was[f.k] == null ? '' : was[f.k]); });
+
+    var btn = form.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Saving\u2026';
+    setMsg(form, '');
+    var saving;
+    if (EVENT === 'ceremony') {
+      var o = d.orders[dt.ref.oi];
+      var tickets = o.tickets.map(function (t, ti) { return ti === dt.ref.ti ? send : t; });
+      saving = callCeremony('save', { key: S.key, updates: [{ id: o.id, tickets: tickets }] })
+        .then(function () { return loadDetails(true); });
+    } else {
+      saving = callCelebration('saveRows', [{ key: S.key }, [{ key: dt.ref.key, fields: send }]])
+        .then(function (v) { S.details = detailsFromView(v); return S.details; });
+    }
+    saving.then(function () {
+      syncNames();
+      S.flash[i] = S.list[i].ready ? 'Saved. This ticket is ready to download.' : 'Saved.';
+      closeEditor(i);
+      updateTop();
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = 'Save guest';
+      var r = e.reply, f = r && (r.field || (r.fields && r.fields[0]));
+      var msg = String(e.message || FAIL).replace(/^(Order \d+, )?Ticket \d+: /, '');
+      msg = msg.charAt(0).toUpperCase() + msg.slice(1);
+      if (f && form.querySelector('input[data-k="' + f + '"]')) bad(f, msg); else setMsg(form, msg);
+    });
+  }
+  function closeEditor(i) {
+    drawSlot(i);
+    var el = $('slot' + i);
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   function render(res) {
-    var first = res.first ? ', ' + res.first : '';
     if (res.held) {
       show({ lead: '', html: '<div class="msg">Your tickets aren\u2019t ready yet. We\u2019ll email you as soon as they are.' +
-        ' Questions? Email <a href="mailto:julie.haas@hannahpingreetransition.com">julie.haas@hannahpingreetransition.com</a>.</div>' });
+        ' Questions? Email ' + HELP_LINK + '.</div>' });
       return;
     }
     var list = res.tickets || [];
     if (!list.length) {
       show({ lead: '', html: '<div class="msg">We couldn\u2019t find any tickets for this link. ' +
-        'Please email <a href="mailto:julie.haas@hannahpingreetransition.com">julie.haas@hannahpingreetransition.com</a> and we\u2019ll help.</div>' });
+        'Please email ' + HELP_LINK + ' and we\u2019ll help.</div>' });
       return;
     }
-    list.forEach(function (t) {
-      if (/^\s*(guest name needed|tbd|tba|\[?guest name\]?)\s*$/i.test(t.name || '')) t.ready = false;
-    });
-    var ready = list.filter(function (t) { return t.ready; });
-    var missing = list.length - ready.length;
-    var key = readKey();
-    show({
-      lead: (res.first ? 'Hi ' + res.first + '! ' : '') + INFO.when + '. ' +
-        (ready.length === 0 ? 'None of your tickets have a guest name yet.' : ready.length === 1 ? 'Here is your ticket.' : 'Here are your ' + ready.length + ' tickets.') +
-        (missing && ready.length ? ' ' + missing + ' ticket' + (missing > 1 ? 's are' : ' is') + ' not valid until a guest name is added.' : missing ? ' Tickets aren\u2019t valid for entry until a guest name is added.' : ''),
-      html: list.map(function (t, i) {
-        if (!t.ready) {
-          return '<div class="slot"><div class="todo"><span class="invalid">Invalid \u00b7 No guest name</span>' +
-            '<h2>Ticket ' + (i + 1) + ' is not valid for entry</h2>' +
-            '<p>This ' + esc(t.admission) + ' ticket isn\u2019t valid until a guest name is added. Add the guest\u2019s details, then come back to this page to download the ticket.</p>' +
-            '<a class="btn" href="' + esc(FORM_URL + '?k=' + encodeURIComponent(key)) + '">Add guest details</a></div></div>';
-        }
-        return '<div class="slot"><div class="fit">' + ticketHtml(t) + '</div>' +
-          '<button class="btn light" type="button" data-i="' + i + '">Download this ticket (PDF)</button></div>';
-      }).join(''),
-    });
-    $('note').hidden = false;
+    list.forEach(function (t) { if (PLACEHOLDER_NAME.test(t.name || '')) t.ready = false; });
+    S.res = res; S.list = list; S.key = readKey();
+    S.untilText = res.editUntilText || EDIT_UNTIL_TEXT;
+    S.editOpen = typeof res.editOpen === 'boolean' ? res.editOpen : Date.now() <= Date.parse(res.editUntil || EDIT_UNTIL);
+    show({ lead: leadText(), html: list.map(function (t, i) { return '<div class="slot" id="slot' + i + '">' + slotHtml(i) + '</div>'; }).join('') });
+    $('help').hidden = false;
     $('actions').hidden = false;
-    $('edit').href = FORM_URL + '?k=' + encodeURIComponent(key);
-    if (ready.length) {
-      $('letter').hidden = false;
-      $('letter').onclick = function () {
-        download(ready, fileName({ name: (res.first || 'All') + ' - printable letter' }), $('letter'), makeLetterPdf);
-      };
-    }
-    if (ready.length > 1) {
-      $('all').hidden = false;
-      $('all').onclick = function () { download(ready, fileName({ name: (res.first || 'All') + ' - all tickets' }), $('all')); };
-    }
-    Array.prototype.forEach.call(document.querySelectorAll('button[data-i]'), function (b) {
-      b.onclick = function () { var t = list[+b.dataset.i]; download([t], fileName(t), b); };
-    });
+    $('editnote').hidden = false;
+    $('editnote').innerHTML = S.editOpen
+      ? 'Guest names can be edited until <b>' + esc(S.untilText) + '</b> (Eastern time).'
+      : 'Guest names can no longer be changed online. For a change, please email ' + HELP_LINK + '.';
+    var readyNow = function () { return S.list.filter(function (t) { return t.ready; }); };
+    $('letter').onclick = function () {
+      download(readyNow(), fileName({ name: (res.first || 'All') + ' - printable letter' }), $('letter'), makeLetterPdf);
+    };
+    $('all').onclick = function () { download(readyNow(), fileName({ name: (res.first || 'All') + ' - all tickets' }), $('all')); };
+    updateTop();
+
+    var grid = $('grid');
+    grid.onclick = function (ev) {
+      var b = ev.target.closest('button[data-act]');
+      if (!b) return;
+      var i = +b.dataset.i;
+      switch (b.dataset.act) {
+        case 'download': download([S.list[i]], fileName(S.list[i]), b); break;
+        case 'edit': openEditor(i); break;
+        case 'cancel': delete S.flash[i]; closeEditor(i); break;
+        case 'copy': copyAddress(i, +b.dataset.from); break;
+      }
+    };
+    grid.onsubmit = function (ev) { ev.preventDefault(); saveEditor(ev.target); };
+    grid.oninput = function (ev) {
+      if (ev.target.matches('input[data-k]')) {
+        ev.target.classList.remove('bad');
+        var form = ev.target.form;
+        if (form) { var m = form.querySelector('.ed-msg'); if (m && /err/.test(m.className)) setMsg(form, ''); }
+      }
+    };
   }
+
+  // Warn before leaving with a guest editor half filled in.
+  window.addEventListener('beforeunload', function (e) {
+    var dirty = Array.prototype.some.call(document.querySelectorAll('form.editor'), function (form) {
+      var dt = S.details && S.details.tickets[+form.dataset.i];
+      return dt && editorInputs(form).some(function (inp) { return tidy(inp.value) !== tidy((dt.values || {})[inp.dataset.k]); });
+    });
+    if (dirty) { e.preventDefault(); e.returnValue = ''; }
+  });
 
   function load() {
     var key = readKey();
