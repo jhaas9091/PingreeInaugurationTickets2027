@@ -46,7 +46,7 @@
     .linklike { background: none; border: none; color: var(--accent); padding: 0; font-size: 15px; text-decoration: underline; cursor: pointer; }
     button.linklike:not(:disabled):hover { background: none; color: var(--brand); }
     .forgot { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid #e2e5ea; }
-    .forgot-box { margin-top: 12px; }
+    .forgot-box { margin-top: 18px; }
     .signing-in { font-size: 18px; color: var(--brand); padding: 12px 0; }
     .give-note { margin: 18px 0 0; padding: 0 0 0 10px; border-left: 2px solid #e2e5ea; font-size: 13px; line-height: 1.5; color: #5b6474; }
     .give-note strong { color: #1d2330; }
@@ -141,6 +141,11 @@
 
     <section id="login">
       <p class="notice"><strong>Please use the personal link in the email we sent you.</strong> That link opens your tickets so you can verify or complete the information for each person attending.</p>
+      <form id="forgotForm" class="forgot-box" onsubmit="return false">
+        <label for="forgotEmail">Can’t find it? Enter the email address you used to buy tickets and we’ll email you your link.</label>
+        <input type="email" id="forgotEmail" autocomplete="email" spellcheck="false">
+        <p style="margin:12px 0 0"><button type="submit">Email me my link</button></p>
+      </form>
     </section>
 
     <section id="list" class="hidden">
@@ -682,10 +687,24 @@
         clearUrl();
         $('signingIn').classList.add('hidden');
         $('login').classList.remove('hidden');
-        setStatus((err && err.message) || String(err), 'error');
+        // A rejected link gets one plain message (older script versions mention sign-in options that are gone).
+        const msg = (err && err.message) || String(err);
+        setStatus(/reach the ticket system|went wrong/i.test(msg) ? msg
+          : 'This link isn\u2019t working. Please use the most recent link from your email, or get a new link below.', 'error');
       });
   })();
 
+  /* ---------- "Email me my link" ---------- */
+  $('forgotForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = $('forgotEmail').value.trim();
+    if (!email) { setStatus('Please enter the email address you used to buy tickets.', 'error'); return; }
+    setBusy(true);
+    setStatus('Sending…');
+    api('sendMyLink', [email])
+      .then(msg => { setBusy(false); setStatus(msg, 'ok'); })
+      .catch(err => { setBusy(false); setStatus((err && err.message) || String(err), 'error'); });
+  });
 </script>
 </body>
 </html>
