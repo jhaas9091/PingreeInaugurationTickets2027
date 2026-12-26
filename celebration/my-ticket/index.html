@@ -27,14 +27,21 @@
   .btn.light { background: #fff; color: #061741; }
   .btn.light:hover { background: #EEF2F8; color: #061741; }
   .btn[disabled] { opacity: .6; cursor: progress; }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+  .panel { text-align: center; }
   .info { margin-top: 18px; background: #EAF3FB; border-left: 4px solid #1574C7; border-radius: 4px; padding: 12px 16px;
           font-size: 14px; line-height: 1.5; color: #1F2733; }
   .info a { color: #1574C7; }
   .info p { margin: 0; font-size: 14px; line-height: 1.5; color: #1F2733; }
   .info p + p { margin-top: 6px; }
-  .panel .editnote { margin: 18px 0 0; font-size: 18px; line-height: 1.45; color: #061741; }
+  /* Edit-deadline notice: centered and highlighted so guests notice it */
+  .panel .editnote { margin: 20px 0 0; padding: 14px 18px; text-align: center; font-size: 19px; font-weight: 600; line-height: 1.45;
+                     color: #7A3E00; background: #FFF4D6; border: 2px solid #F0B429; border-radius: 8px; }
+  .panel .editnote b { font-weight: 800; color: #5C2E00; }
+  .panel .editnote .sub { display: block; margin-top: 4px; font-size: 15px; font-weight: 500; }
   .panel .editnote a { color: #1574C7; }
+  .panel .editnote.closed { color: #7A1F1A; background: #FEF3F2; border-color: #E4A9A3; }
+  .panel .editnote.closed b { color: #7A1F1A; }
   .help { max-width: 670px; margin: 36px auto 0; text-align: center; font-size: 14px; line-height: 1.5; color: #5B6475; }
   .help a { color: #1574C7; }
   .grid { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
@@ -160,8 +167,8 @@
     <h1 id="hello">Inaugural Celebration (7:30pm) - Your Tickets</h1>
     <p id="lead">Loading your tickets…</p>
     <div class="actions" id="actions" hidden>
-      <button class="btn" id="all" type="button" hidden>Download all tickets (mobile-view)</button>
-      <button class="btn light" id="letter" type="button" hidden>Download printable version</button>
+      <button class="btn" id="all" type="button" hidden>Download e-ticket(s) (PDF)</button>
+      <button class="btn light" id="letter" type="button" hidden>Download printable ticket(s) (PDF)</button>
     </div>
     <p class="editnote" id="editnote" hidden></p>
   </section>
@@ -469,11 +476,9 @@
 
   // ---------- Drawing ----------
   function leadText() {
-    var list = S.list, ready = list.filter(function (t) { return t.ready; }).length, missing = list.length - ready;
-    return (S.res.first ? 'Hi ' + S.res.first + '! ' : '') + INFO.when + '. ' +
-      (ready === 0 ? 'None of your tickets have a guest name yet.' : ready === 1 ? 'Here is your ticket.' : 'Here are your ' + ready + ' tickets.') +
-      (missing && ready ? ' ' + missing + ' ticket' + (missing > 1 ? 's are' : ' is') + ' not valid until a guest name is added.'
-        : missing ? ' Tickets aren\u2019t valid for entry until a guest name is added.' : '');
+    var ready = S.list.filter(function (t) { return t.ready; }).length;
+    return (S.res.first ? 'Hi ' + S.res.first + '! ' : '') +
+      (ready === 0 ? 'None of your tickets have a guest name yet.' : ready === 1 ? 'Here is your ticket.' : 'Here are your ' + ready + ' tickets.');
   }
   function slotHtml(i) {
     var t = S.list[i];
@@ -484,7 +489,7 @@
         (S.editOpen
           ? '<p>This ' + esc(t.admission) + ' ticket isn\u2019t valid until a guest name is added. Add the guest\u2019s details by ' +
             esc(S.untilText) + '.</p><button class="btn" type="button" data-act="edit" data-i="' + i + '">Add guest name</button>'
-          : '<p>This ' + esc(t.admission) + ' ticket has no guest name, and names can no longer be added online. Please email ' + HELP_LINK + '.</p>') +
+          : '<p>This ' + esc(t.admission) + ' ticket has no guest name. Guest info is no longer editable, so it can\u2019t be used for entry.</p>') +
         '</div>' + flash;
     }
     return '<div class="fit">' + ticketHtml(t) + '</div>' + flash +
@@ -499,7 +504,7 @@
     var ready = S.list.filter(function (t) { return t.ready; });
     $('lead').textContent = leadText();
     $('letter').hidden = !ready.length;
-    $('all').hidden = ready.length < 2;
+    $('all').hidden = !ready.length;
     $('actions').hidden = !ready.length;
   }
 
@@ -664,9 +669,12 @@
     $('help').hidden = false;
     $('actions').hidden = false;
     $('editnote').hidden = false;
+    $('editnote').className = 'editnote' + (S.editOpen ? '' : ' closed');
     $('editnote').innerHTML = S.editOpen
-      ? 'Guest names can be edited until <b>' + esc(S.untilText) + '</b> (Eastern time).'
-      : 'Guest names can no longer be changed online. For a change, please email ' + HELP_LINK + '.';
+      ? 'Guest info can be edited until <b>' + esc(S.untilText) + '</b> (Eastern time).' +
+        '<span class="sub">Use the Edit guest button under any ticket.</span>'
+      : '<b>Guest info is no longer editable.</b>' +
+        '<span class="sub">The deadline was ' + esc(S.untilText) + ' (Eastern time).</span>';
     var readyNow = function () { return S.list.filter(function (t) { return t.ready; }); };
     $('letter').onclick = function () {
       download(readyNow(), fileName({ name: (res.first || 'All') + ' - printable letter' }), $('letter'), makeLetterPdf);
