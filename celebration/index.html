@@ -103,6 +103,7 @@
     /* Confirmation after saving */
     .done-check { width: 48px; height: 48px; border-radius: 50%; background: #e7f6ec; color: #067647; font-size: 28px; line-height: 48px; text-align: center; margin: 0 0 12px; }
     .done-title { font-family: var(--heading-font); font-size: 22px; font-weight: 800; color: var(--brand); margin: 0 0 6px; }
+    .done-close { margin: 0 0 10px; font-size: 16px; font-weight: 600; color: #067647; }
     .done-list { list-style: none; margin: 16px 0; padding: 0; border: 1px solid #e2e5ea; border-radius: 8px; }
     .done-list li { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 10px 14px; border-top: 1px solid #e2e5ea; font-size: 15px; }
     .done-list li:first-child { border-top: none; }
@@ -139,23 +140,7 @@
     <p class="signing-in hidden" id="signingIn">Please wait... page may take a moment to load.</p>
 
     <section id="login">
-      <p class="sub">Enter your ActBlue order number and the email you used to buy tickets. You'll then be able to verify or complete the information for each person attending. Can't find your order number? Use the link at the bottom and we'll email you a link that opens your tickets.</p>
-      <form id="loginForm" onsubmit="return false">
-        <label for="receiptInput">Order number <span class="hint">(starts with "AB", in your ActBlue receipt email)</span></label>
-        <input type="text" id="receiptInput" autocomplete="off" spellcheck="false" placeholder="AB123456789" value="">
-        <label for="emailInput" style="margin-top:14px">Email address</label>
-        <input type="email" id="emailInput" autocomplete="email" spellcheck="false" value="">
-        <p style="margin:16px 0 0"><button type="submit">Continue</button></p>
-      </form>
-      <div class="forgot">
-        <button type="button" class="linklike" id="forgotToggle">Can't find your order number? Email me a link that signs me in</button>
-        <form id="forgotForm" class="forgot-box hidden" onsubmit="return false">
-          <label for="forgotEmail">The email address you used to buy tickets</label>
-          <input type="email" id="forgotEmail" autocomplete="email" spellcheck="false">
-          <p style="margin:12px 0 0"><button type="submit">Email me my link</button></p>
-        </form>
-      </div>
-      <p class="notice">If you are not able to sign in, please wait 12–24 hours and try again. Updates will occur overnight.</p>
+      <p class="notice"><strong>Please use the personal link in the email we sent you.</strong> That link opens your tickets so you can verify or complete the information for each person attending.</p>
     </section>
 
     <section id="list" class="hidden">
@@ -169,7 +154,6 @@
       <p class="give-note"><strong>Don’t Forget!</strong> The Governor-elect is encouraging Maine people to donate to <a href="https://ignite.stratuslive.com/uwsme/get-involved/donate/keep-me-warm-hp" target="_blank" rel="noopener">United Way’s Keep ME Warm Fund</a>, which provides emergency heating help to Maine families, and <a href="https://giving.gsfb.org/fundraiser/7752579" target="_blank" rel="noopener">Good Shepherd Food Bank</a>, which is working to keep Mainers fed as SNAP cuts take hold. She has committed to donating a portion of the ticket proceeds from the invite-only inaugural celebration evening event. Both the inaugural ceremony and the inaugural celebration will also feature representatives for both organizations, where attendees will be able to donate in-person.</p>
       <p class="bottom-actions">
         <button type="button" id="saveAll" disabled>Save all changes</button>
-        <button type="button" class="secondary" id="signOut">Sign out</button>
       </p>
       <div class="event-note hidden" id="eventNote"></div>
     </section>
@@ -177,6 +161,7 @@
     <section id="done" class="hidden">
       <div class="done-check">✓</div>
       <p class="done-title">Thank you! Your ticket information has been saved.</p>
+      <p class="done-close">You may now close this window.</p>
       <p class="sub" id="doneSub"></p>
       <ul class="done-list" id="doneList"></ul>
       <div class="notice done-todo hidden" id="doneTodo"></div>
@@ -184,7 +169,6 @@
       <p class="give-note"><strong>Don’t Forget!</strong> The Governor-elect is encouraging Maine people to donate to <a href="https://ignite.stratuslive.com/uwsme/get-involved/donate/keep-me-warm-hp" target="_blank" rel="noopener">United Way’s Keep ME Warm Fund</a>, which provides emergency heating help to Maine families, and <a href="https://giving.gsfb.org/fundraiser/7752579" target="_blank" rel="noopener">Good Shepherd Food Bank</a>, which is working to keep Mainers fed as SNAP cuts take hold. She has committed to donating a portion of the ticket proceeds from the invite-only inaugural celebration evening event. Both the inaugural ceremony and the inaugural celebration will also feature representatives for both organizations, where attendees will be able to donate in-person.</p>
       <p class="bottom-actions">
         <button type="button" id="doneBack">Review or edit my tickets</button>
-        <button type="button" class="secondary" id="doneSignOut">Sign out</button>
       </p>
     </section>
 
@@ -228,8 +212,6 @@
     return v.trim().replace(/[.,;:)\]>'"]+$/, '');
   }
   $('keyInput').value = urlParam('k');
-  $('receiptInput').value = urlParam('receipt');
-  $('emailInput').value = urlParam('email');
   function clearUrl() { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
 
   // How the fields are arranged on each ticket card (6-column grid; w = width).
@@ -260,7 +242,7 @@
   // savedKeys: tickets this call saves. Unsaved typing in any OTHER ticket is kept after redrawing.
   function call(fnName, args, okMsg, savedKeys, after) {
     setBusy(true);
-    setStatus(fnName === 'login' ? 'One moment…' : 'Saving…');
+    setStatus('Saving…');
     const keep = unsavedEdits().filter(e => !(savedKeys || []).includes(e.key));
     api(fnName, args)
       .then(v => { setBusy(false); render(v); restoreEdits(keep); setStatus(okMsg || '', okMsg ? 'ok' : ''); if (after) after(); })
@@ -679,24 +661,9 @@
     $('list').classList.remove('hidden');
     window.scrollTo(0, 0);
   });
-  $('doneSignOut').addEventListener('click', () => { $('signOut').click(); });
 
   window.addEventListener('beforeunload', (e) => {
     if (unsavedEdits().length) { e.preventDefault(); e.returnValue = ''; }
-  });
-
-  $('loginForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const receipt = $('receiptInput').value.trim();
-    const email = $('emailInput').value.trim();
-    if (!email) { setStatus('Please enter the email address you used to buy tickets.', 'error'); $('emailInput').focus(); return; }
-    if (!receipt) {
-      setStatus('Please enter your order number. If you can’t find it, use “Email me a link” below.', 'error');
-      openForgot();
-      return;
-    }
-    creds = { receipt: receipt, email: email };
-    call('login', [creds], '');
   });
 
   /* ---------- Personal link: sign in automatically ---------- */
@@ -719,40 +686,6 @@
       });
   })();
 
-  /* ---------- "Email me my link" ---------- */
-
-  function openForgot() {
-    $('forgotForm').classList.remove('hidden');
-    if (!$('forgotEmail').value) $('forgotEmail').value = $('emailInput').value.trim();
-    $('forgotEmail').focus();
-  }
-  $('forgotToggle').addEventListener('click', openForgot);
-
-  $('forgotForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const email = $('forgotEmail').value.trim();
-    if (!email) { setStatus('Please enter the email address you used to buy tickets.', 'error'); return; }
-    setBusy(true);
-    setStatus('Sending…');
-    api('sendMyLink', [email])
-      .then(msg => { setBusy(false); setStatus(msg, 'ok'); })
-      .catch(err => { setBusy(false); setStatus((err && err.message) || String(err), 'error'); });
-  });
-
-  $('signOut').addEventListener('click', () => {
-    if (unsavedEdits().length && !confirm('You have unsaved changes. Sign out anyway?')) return;
-    creds = null;
-    view = null;
-    editors.length = 0;
-    $('receiptInput').value = '';
-    $('emailInput').value = '';
-    $('keyInput').value = '';
-    clearUrl();
-    $('list').classList.add('hidden');
-    $('done').classList.add('hidden');
-    $('login').classList.remove('hidden');
-    setStatus('');
-  });
 </script>
 </body>
 </html>
