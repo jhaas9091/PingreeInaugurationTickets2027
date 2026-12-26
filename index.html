@@ -161,12 +161,31 @@
 
   /* ---------- no link / link not working ---------- */
   // Guests open this page only with the personal link from their email; there is no other way to sign in.
+  var LINK_PROBLEM = 'This link isn\u2019t working. Please use the most recent link from your email, or get a new link below.';
   function showSignIn(errorText) {
     dirty = false;
     view.innerHTML =
       (errorText ? '<p class="msg err">' + esc(errorText) + '</p>' : '') +
       '<div class="box"><b>Please use the personal link in the email we sent you.</b> ' +
-      'That link opens your reservation so you can verify or complete the information for each person attending.</div>';
+      'That link opens your reservation so you can verify or complete the information for each person attending.</div>' +
+      '<form id="signin" autocomplete="on">' +
+        '<label for="em">Can\u2019t find it? Enter the email address you used to reserve your tickets and we\u2019ll email you your link.</label>' +
+        '<input type="email" id="em" autocomplete="email" required>' +
+        '<div class="actions"><button class="btn" type="submit" id="send">Email me my link</button></div>' +
+        '<div class="msg" id="smsg" role="status"></div>' +
+      '</form>';
+    $('signin').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var btn = $('send'), m = $('smsg');
+      btn.disabled = true; m.className = 'msg'; m.textContent = 'Sending\u2026';
+      api('requestLink', { email: $('em').value })
+        .then(function (r) {
+          btn.disabled = false;
+          m.className = 'msg ' + (r && r.ok ? 'ok' : 'err');
+          m.textContent = r ? (r.ok ? r.message : r.error) : 'Something went wrong. Please try again.';
+        })
+        .catch(function () { btn.disabled = false; m.className = 'msg err'; m.textContent = 'Something went wrong. Please try again.'; });
+    });
   }
 
   /* ---------- guest form view ---------- */
@@ -186,7 +205,7 @@
   function fid(oi, i, f) { return 'f' + oi + '_' + i + '_' + f; }
 
   function render(d, flash) {
-    if (!d || !d.ok) { setUrlKey(''); showSignIn(d && d.error); return; }
+    if (!d || !d.ok) { showSignIn(LINK_PROBLEM); return; }
     DATA = d; dirty = false;
     var multi = d.orders.length > 1;
     var h = '';
