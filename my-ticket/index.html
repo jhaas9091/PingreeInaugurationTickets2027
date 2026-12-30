@@ -59,6 +59,13 @@
   .todo p { margin: 0; font-size: 15px; line-height: 1.5; color: #5B6475; }
   .slot-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .flash { margin: 0; font-size: 15px; font-weight: 600; color: #1E7B45; }
+  .flash.err { color: #B42318; }
+  .nn { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; color: #1F2733; cursor: pointer;
+        background: #fff; border: 1px solid #C9D0DB; border-radius: 8px; padding: 8px 14px; }
+  .nn input { width: 20px; height: 20px; margin: 0; accent-color: #061741; cursor: pointer; }
+  .nn.busy { opacity: .6; cursor: progress; }
+  .todo.off { border-color: #B8C0CC; background: #F6F7F9; }
+  .todo.off .invalid { color: #5B6475; border-color: #5B6475; }
   .editor { width: 400px; background: #fff; border: 1px solid #C9D3E3; border-radius: 20px; padding: 22px 22px 24px;
             box-shadow: 0 2px 10px rgba(11,26,69,.12); }
   .ed-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 6px; }
@@ -385,7 +392,8 @@
   }
 
   // ---------- Page state ----------
-  var S = { res: null, list: [], key: '', editOpen: false, untilText: '', details: null, detailsP: null, flash: {} };
+  var S = { res: null, list: [], key: '', editOpen: false, untilText: '', details: null, detailsP: null, flash: {}, flashErr: {} };
+  var CLEANUP_HOURS = 4;   // how often the script deletes tickets marked "Do not need this ticket"
   var PLACEHOLDER_NAME = /^\s*(guest name needed|tbd|tba|\[?guest name\]?)\s*$/i;
   var HELP_LINK = '<a href="mailto:julie.haas@hannahpingreetransition.com">julie.haas@hannahpingreetransition.com</a>';
   var tidy = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
@@ -475,14 +483,31 @@
   }
 
   // ---------- Drawing ----------
+  // A ticket marked "Do not need this ticket" can't be downloaded and isn't counted.
+  function usable(t) { return t.ready && !t.notNeeded; }
   function leadText() {
-    var ready = S.list.filter(function (t) { return t.ready; }).length;
+    var keep = S.list.filter(function (t) { return !t.notNeeded; });
+    var ready = keep.filter(function (t) { return t.ready; }).length;
     return (S.res.first ? 'Hi ' + S.res.first + '! ' : '') +
-      (ready === 0 ? 'None of your tickets have a guest name yet.' : ready === 1 ? 'Here is your ticket.' : 'Here are your ' + ready + ' tickets.');
+      (!keep.length ? 'You\u2019ve marked all your tickets as not needed.' :
+       ready === 0 ? 'None of your tickets have a guest name yet.' : ready === 1 ? 'Here is your ticket.' : 'Here are your ' + ready + ' tickets.');
+  }
+  function notNeededBox(i) {
+    return '<label class="nn"><input type="checkbox" data-act="nn" data-i="' + i + '"' + (S.list[i].notNeeded ? ' checked' : '') + '>' +
+      'Do not need this ticket</label>';
   }
   function slotHtml(i) {
     var t = S.list[i];
-    var flash = S.flash[i] ? '<p class="flash" role="status">' + esc(S.flash[i]) + '</p>' : '';
+    var flash = S.flash[i] ? '<p class="flash' + (S.flashErr[i] ? ' err' : '') + '" role="status">' + esc(S.flash[i]) + '</p>' : '';
+    if (t.notNeeded) {
+      var who = t.ready ? '<p>Guest: ' + esc(t.name) + '</p>' : '';
+      return '<div class="todo off"><span class="invalid">Not needed</span>' +
+        '<h2>Ticket ' + (i + 1) + ' \u00b7 ' + esc(t.admission) + '</h2>' + who +
+        (S.editOpen
+          ? '<p>This ticket will be removed within ' + CLEANUP_HOURS + ' hours. Changed your mind? Uncheck the box below before then.</p>'
+          : '<p>You told us you don\u2019t need this ticket, so it has been released. It can\u2019t be used for entry.</p>') +
+        '</div>' + flash + (S.editOpen ? '<div class="slot-actions">' + notNeededBox(i) + '</div>' : '');
+    }
     if (!t.ready) {
       return '<div class="todo"><span class="invalid">Invalid \u00b7 No guest name</span>' +
         '<h2>Ticket ' + (i + 1) + ' is not valid for entry</h2>' +
@@ -490,18 +515,19 @@
           ? '<p>This ' + esc(t.admission) + ' ticket isn\u2019t valid until a guest name is added. Add the guest\u2019s details by ' +
             esc(S.untilText) + '.</p><button class="btn" type="button" data-act="edit" data-i="' + i + '">Add guest name</button>'
           : '<p>This ' + esc(t.admission) + ' ticket has no guest name. Guest info is no longer editable, so it can\u2019t be used for entry.</p>') +
-        '</div>' + flash;
+        '</div>' + flash + (S.editOpen ? '<div class="slot-actions">' + notNeededBox(i) + '</div>' : '');
     }
     return '<div class="fit">' + ticketHtml(t) + '</div>' + flash +
       '<div class="slot-actions"><button class="btn light" type="button" data-act="download" data-i="' + i + '">Download this ticket (PDF)</button>' +
-      (S.editOpen ? '<button class="btn light" type="button" data-act="edit" data-i="' + i + '">Edit guest</button>' : '') + '</div>';
+      (S.editOpen ? '<button class="btn light" type="button" data-act="edit" data-i="' + i + '">Edit guest</button>' : '') + '</div>' +
+      (S.editOpen ? '<div class="slot-actions">' + notNeededBox(i) + '</div>' : '');
   }
   function drawSlot(i) {
     var el = $('slot' + i);
     if (el) el.innerHTML = slotHtml(i);
   }
   function updateTop() {
-    var ready = S.list.filter(function (t) { return t.ready; });
+    var ready = S.list.filter(usable);
     $('lead').textContent = leadText();
     $('letter').hidden = !ready.length;
     $('all').hidden = !ready.length;
@@ -632,6 +658,8 @@
     }
     saving.then(function () {
       syncNames();
+      S.list[i].notNeeded = false;   // the script keeps a ticket once a guest is filled in
+      delete S.flashErr[i];
       S.flash[i] = S.list[i].ready ? 'Saved. This ticket is ready to download.' : 'Saved.';
       closeEditor(i);
       updateTop();
@@ -641,6 +669,30 @@
       var msg = String(e.message || FAIL).replace(/^(Order \d+, )?Ticket \d+: /, '');
       msg = msg.charAt(0).toUpperCase() + msg.slice(1);
       if (f && form.querySelector('input[data-k="' + f + '"]')) bad(f, msg); else setMsg(form, msg);
+    });
+  }
+  // "Do not need this ticket": the script marks the row; its cleanup deletes it later.
+  function setNotNeeded(i, on, box) {
+    var t = S.list[i];
+    box.disabled = true;
+    box.parentNode.classList.add('busy');
+    var call = EVENT === 'ceremony'
+      ? callCeremony('notNeeded', { key: S.key, number: t.number, notNeeded: on })
+      : callCelebration('setNotNeeded', [{ key: S.key }, t.number, on]);
+    call.then(function (res) {
+      var byNum = {};
+      (res.tickets || []).forEach(function (x) { byNum[x.number] = x; });
+      var mine = byNum[t.number];
+      if (!mine) throw new Error('Your tickets have changed. Please reload the page.');
+      t.notNeeded = !!mine.notNeeded;
+      delete S.flashErr[i];
+      S.flash[i] = t.notNeeded ? 'Marked as not needed.' : 'Kept. This ticket is back.';
+      drawSlot(i);
+      updateTop();
+    }).catch(function (e) {
+      S.flash[i] = e.message || FAIL;
+      S.flashErr[i] = true;
+      drawSlot(i);
     });
   }
   function closeEditor(i) {
@@ -656,6 +708,11 @@
       return;
     }
     var list = res.tickets || [];
+    if (!list.length && res.allReleased) {
+      show({ lead: (res.first ? 'Hi ' + res.first + '!' : ''), html: '<div class="msg">You told us you don\u2019t need your tickets, ' +
+        'so they\u2019ve been released. Thank you for letting us know.</div>' });
+      return;
+    }
     if (!list.length) {
       show({ lead: '', html: '<div class="msg">We couldn\u2019t find any tickets for this link. ' +
         'Please email ' + HELP_LINK + ' and we\u2019ll help.</div>' });
@@ -675,7 +732,7 @@
         '<span class="sub">Use the Edit guest button under any ticket.</span>'
       : '<b>Guest info is no longer editable.</b>' +
         '<span class="sub">The deadline was ' + esc(S.untilText) + ' (Eastern time).</span>';
-    var readyNow = function () { return S.list.filter(function (t) { return t.ready; }); };
+    var readyNow = function () { return S.list.filter(usable); };
     $('letter').onclick = function () {
       download(readyNow(), fileName({ name: (res.first || 'All') + ' - printable letter' }), $('letter'), makeLetterPdf);
     };
@@ -693,6 +750,10 @@
         case 'cancel': delete S.flash[i]; closeEditor(i); break;
         case 'copy': copyAddress(i, +b.dataset.from); break;
       }
+    };
+    grid.onchange = function (ev) {
+      var box = ev.target;
+      if (box.matches('input[data-act="nn"]')) setNotNeeded(+box.dataset.i, box.checked, box);
     };
     grid.onsubmit = function (ev) { ev.preventDefault(); saveEditor(ev.target); };
     grid.oninput = function (ev) {
