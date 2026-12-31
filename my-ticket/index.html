@@ -66,10 +66,10 @@
   .nn.busy { opacity: .6; cursor: progress; }
   .todo.off { border-color: #B8C0CC; background: #F6F7F9; }
   .needinfo { width: 400px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
-              background: #FFF4D6; border: 2px solid #E8B10A; border-radius: 14px; padding: 14px 16px; color: #5C2E00; }
+              background: #F5F0FF; border: 2px solid #7C3AED; border-radius: 14px; padding: 14px 16px; color: #4C1D95; }
   .needinfo b { display: block; font-size: 15px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
   .needinfo p { margin: 0; font-size: 15px; line-height: 1.45; }
-  .panel .needsum { margin: 10px auto 0; max-width: 560px; font-size: 16px; font-weight: 700; color: #8A3B00; }
+  .panel .needsum { margin: 10px auto 0; max-width: 560px; font-size: 16px; font-weight: 700; color: #6B21A8; }
   .todo.off .invalid { color: #5B6475; border-color: #5B6475; }
   .editor { width: 400px; background: #fff; border: 1px solid #C9D3E3; border-radius: 20px; padding: 22px 22px 24px;
             box-shadow: 0 2px 10px rgba(11,26,69,.12); }
@@ -544,7 +544,7 @@
     var sum = $('needsum');
     if (!sum) { sum = document.createElement('p'); sum.id = 'needsum'; sum.className = 'needsum'; sum.setAttribute('role', 'status'); $('lead').insertAdjacentElement('afterend', sum); }
     sum.hidden = !needN;
-    sum.textContent = needN ? '\u26a0 ' + (needN === 1 ? '1 ticket needs' : needN + ' tickets need') + ' more guest information. Look for the yellow boxes below.' : '';
+    sum.textContent = needN ? '\u26a0 ' + (needN === 1 ? '1 ticket needs' : needN + ' tickets need') + ' more guest information. Look for the purple \u201cInformation needed\u201d boxes below.' : '';
     $('letter').hidden = !ready.length;
     $('all').hidden = !ready.length;
     $('actions').hidden = !ready.length;
