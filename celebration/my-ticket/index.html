@@ -65,6 +65,11 @@
   .nn input { width: 20px; height: 20px; margin: 0; accent-color: #061741; cursor: pointer; }
   .nn.busy { opacity: .6; cursor: progress; }
   .todo.off { border-color: #B8C0CC; background: #F6F7F9; }
+  .needinfo { width: 400px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+              background: #FFF4D6; border: 2px solid #E8B10A; border-radius: 14px; padding: 14px 16px; color: #5C2E00; }
+  .needinfo b { display: block; font-size: 15px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+  .needinfo p { margin: 0; font-size: 15px; line-height: 1.45; }
+  .panel .needsum { margin: 10px auto 0; max-width: 560px; font-size: 16px; font-weight: 700; color: #8A3B00; }
   .todo.off .invalid { color: #5B6475; border-color: #5B6475; }
   .editor { width: 400px; background: #fff; border: 1px solid #C9D3E3; border-radius: 20px; padding: 22px 22px 24px;
             box-shadow: 0 2px 10px rgba(11,26,69,.12); }
@@ -98,6 +103,7 @@
     .fit { width: 320px; height: 656px; }
     .fit > .ticket { transform: scale(.8); transform-origin: top left; }
     .todo { width: 320px; }
+    .needinfo { width: 320px; }
   }
 
   /* ---- The ticket (400 x 820, same design as the canvas) ---- */
@@ -517,7 +523,12 @@
           : '<p>This ' + esc(t.admission) + ' ticket has no guest name. Guest info is no longer editable, so it can\u2019t be used for entry.</p>') +
         '</div>' + flash + (S.editOpen ? '<div class="slot-actions">' + notNeededBox(i) + '</div>' : '');
     }
-    return '<div class="fit">' + ticketHtml(t) + '</div>' + flash +
+    var need = (S.editOpen && t.missing && t.missing.length)
+      ? '<div class="needinfo" role="note"><b>\u26a0 Information needed</b><p>This guest is missing: ' + esc(t.missing.join(', ')) +
+        '. Please add it by ' + esc(S.untilText) + '.</p>' +
+        '<button class="btn" type="button" data-act="edit" data-i="' + i + '">Add missing info</button></div>'
+      : '';
+    return need + '<div class="fit">' + ticketHtml(t) + '</div>' + flash +
       '<div class="slot-actions"><button class="btn light" type="button" data-act="download" data-i="' + i + '">Download this ticket (PDF)</button>' +
       (S.editOpen ? '<button class="btn light" type="button" data-act="edit" data-i="' + i + '">Edit guest</button>' : '') + '</div>' +
       (S.editOpen ? '<div class="slot-actions">' + notNeededBox(i) + '</div>' : '');
@@ -529,6 +540,11 @@
   function updateTop() {
     var ready = S.list.filter(usable);
     $('lead').textContent = leadText();
+    var needN = S.editOpen ? S.list.filter(function (t) { return !t.notNeeded && t.missing && t.missing.length; }).length : 0;
+    var sum = $('needsum');
+    if (!sum) { sum = document.createElement('p'); sum.id = 'needsum'; sum.className = 'needsum'; sum.setAttribute('role', 'status'); $('lead').insertAdjacentElement('afterend', sum); }
+    sum.hidden = !needN;
+    sum.textContent = needN ? '\u26a0 ' + (needN === 1 ? '1 ticket needs' : needN + ' tickets need') + ' more guest information. Look for the yellow boxes below.' : '';
     $('letter').hidden = !ready.length;
     $('all').hidden = !ready.length;
     $('actions').hidden = !ready.length;
@@ -659,6 +675,7 @@
     saving.then(function () {
       syncNames();
       S.list[i].notNeeded = false;   // the script keeps a ticket once a guest is filled in
+      S.list[i].missing = [];        // the editor only saves once every required field is filled in
       delete S.flashErr[i];
       S.flash[i] = S.list[i].ready ? 'Saved. This ticket is ready to download.' : 'Saved.';
       closeEditor(i);
