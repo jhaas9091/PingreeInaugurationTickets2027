@@ -491,6 +491,8 @@
   // ---------- Drawing ----------
   // A ticket marked "Do not need this ticket" can't be downloaded and isn't counted.
   function usable(t) { return t.ready && !t.notNeeded; }
+  // The number shown on a ticket: its place on the page (unclaimed tickets are drawn last).
+  function num(i) { return (S.pos && S.pos[i]) || i + 1; }
   function leadText() {
     var keep = S.list.filter(function (t) { return !t.notNeeded; });
     var ready = keep.filter(function (t) { return t.ready; }).length;
@@ -508,7 +510,7 @@
     if (t.notNeeded) {
       var who = t.ready ? '<p>Guest: ' + esc(t.name) + '</p>' : '';
       return '<div class="todo off"><span class="invalid">Not needed</span>' +
-        '<h2>Ticket ' + (i + 1) + ' \u00b7 ' + esc(t.admission) + '</h2>' + who +
+        '<h2>Ticket ' + num(i) + ' \u00b7 ' + esc(t.admission) + '</h2>' + who +
         (S.editOpen
           ? '<p>This ticket will be removed within ' + CLEANUP_HOURS + ' hours. Changed your mind? Uncheck the box below before then.</p>'
           : '<p>You told us you don\u2019t need this ticket, so it has been released. It can\u2019t be used for entry.</p>') +
@@ -516,7 +518,7 @@
     }
     if (!t.ready) {
       return '<div class="todo"><span class="invalid">Invalid \u00b7 No guest name</span>' +
-        '<h2>Ticket ' + (i + 1) + ' is not valid for entry</h2>' +
+        '<h2>Ticket ' + num(i) + ' is not valid for entry</h2>' +
         (S.editOpen
           ? '<p>This ' + esc(t.admission) + ' ticket isn\u2019t valid until a guest name is added. Add the guest\u2019s details by ' +
             esc(S.untilText) + '.</p><button class="btn" type="button" data-act="edit" data-i="' + i + '">Add guest name</button>'
@@ -558,13 +560,13 @@
     d.tickets.some(function (x, j) { if (x && x.group === dt.group) { firstOfGroup = j; return true; } return false; });
     var hasAddress = d.fields.some(function (f) { return f.role === 'street'; });
     var h = '<form class="editor" id="ed' + i + '" data-i="' + i + '" novalidate>' +
-      '<div class="ed-head"><h2>Ticket ' + (i + 1) + '</h2><span class="ed-adm">' + esc(t.admission) + '</span></div>' +
+      '<div class="ed-head"><h2>Ticket ' + num(i) + '</h2><span class="ed-adm">' + esc(t.admission) + '</span></div>' +
       '<p class="ed-note"><span class="req">*</span> Required. Addresses should match government IDs. P.O. boxes cannot be accepted.</p>' +
       '<div class="ed-grid">';
     d.fields.forEach(function (f) {
       if (f.role === 'street' && hasAddress && firstOfGroup >= 0 && firstOfGroup !== i) {
         h += '<div class="ed-copy"><button class="btn light small" type="button" data-act="copy" data-i="' + i + '" data-from="' + firstOfGroup + '">' +
-             'Use same address as Ticket ' + (firstOfGroup + 1) + '</button><span class="copynote" role="status"></span></div>';
+             'Use same address as Ticket ' + num(firstOfGroup) + '</button><span class="copynote" role="status"></span></div>';
       }
       var v = String(vals[f.k] == null ? '' : vals[f.k]);
       if (f.role === 'name' && PLACEHOLDER_NAME.test(v)) v = '';
@@ -615,7 +617,7 @@
     });
     var note = form.querySelector('.copynote');
     if (!Object.keys(got).some(function (k) { return got[k] && fieldOf(d, k).role !== 'state'; })) {
-      note.className = 'copynote err'; note.textContent = 'Ticket ' + (from + 1) + ' has no address yet.';
+      note.className = 'copynote err'; note.textContent = 'Ticket ' + num(from) + ' has no address yet.';
       return;
     }
     Object.keys(got).forEach(function (k) {
@@ -739,7 +741,12 @@
     S.res = res; S.list = list; S.key = readKey();
     S.untilText = res.editUntilText || EDIT_UNTIL_TEXT;
     S.editOpen = typeof res.editOpen === 'boolean' ? res.editOpen : Date.now() <= Date.parse(res.editUntil || EDIT_UNTIL);
-    show({ lead: leadText(), html: list.map(function (t, i) { return '<div class="slot" id="slot' + i + '">' + slotHtml(i) + '</div>'; }).join('') });
+    // Named tickets first, unclaimed (no guest name yet) at the bottom. Only the on-screen order changes:
+    // each slot keeps its index, so editing, saving and downloads still line up with the order's data.
+    var order = list.map(function (t, i) { return i; });
+    order.sort(function (a, b) { return (list[a].ready ? 0 : 1) - (list[b].ready ? 0 : 1) || a - b; });
+    S.pos = {}; order.forEach(function (i, n) { S.pos[i] = n + 1; });
+    show({ lead: leadText(), html: order.map(function (i) { return '<div class="slot" id="slot' + i + '">' + slotHtml(i) + '</div>'; }).join('') });
     $('help').hidden = false;
     $('actions').hidden = false;
     $('editnote').hidden = false;
